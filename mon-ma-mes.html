@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon, ma ou mes ? – jeu pour Adam</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d;min-height:100vh}
+header{background:#cdbff5;padding:14px;text-align:center;font-size:24px;font-weight:bold}
+main{max-width:640px;margin:0 auto;padding:10px 14px 40px}
+a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;border:3px solid #5aa9d6;border-radius:14px;padding:8px 14px;font-size:18px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.opts button{font:inherit;font-size:17px;padding:10px 14px;border:3px solid #8d76d6;background:#fff;border-radius:14px}
+.opts button.on{background:#8d76d6;color:#fff}
+.hide{display:none!important}
+.card{background:#fff;border-radius:24px;border:4px solid #8d76d6;text-align:center;padding:16px 8px;margin:8px 0}
+.mon{color:#1F5FBF}.ma{color:#E8730C}.mes{color:#2f9e5b}
+.rule{display:flex;gap:8px;margin:8px 0}
+.rule div{flex:1;background:#fff;border-radius:18px;border:4px solid;padding:10px 4px;text-align:center;font-size:17px}
+.rule b{display:block;font-size:32px}
+.rule .r1{border-color:#1F5FBF}.rule .r2{border-color:#E8730C}.rule .r3{border-color:#2f9e5b}
+.rule .em{font-size:30px;display:block;margin:4px 0}
+.ruleBtn{display:block;width:100%;font:inherit;font-size:20px;font-weight:bold;padding:10px;border-radius:16px;border:3px solid #8d76d6;background:#f1ecff;color:#1f3a4d}
+.pics{font-size:84px;line-height:1.1;min-height:100px;letter-spacing:4px}
+.pics.many{font-size:58px}
+.phrase{font-size:46px;font-weight:bold;margin-top:8px}
+.blank{display:inline-block;min-width:110px;border-bottom:5px dashed #8d76d6;color:#8d76d6}
+.hint{font-size:24px;margin-top:8px;color:#7a5c00;background:#fff7d6;border-radius:14px;padding:6px}
+.say{font:inherit;font-size:22px;border:3px solid #5aa9d6;background:#fff;border-radius:14px;padding:6px 14px;margin-top:8px}
+.choices{display:flex;gap:12px}
+.choices button{flex:1;font:inherit;font-size:40px;font-weight:bold;padding:18px 4px;border-radius:20px;border:4px solid;background:#fff}
+.choices button.mon{border-color:#1F5FBF}.choices button.ma{border-color:#E8730C}.choices button.mes{border-color:#2f9e5b}
+.choices button.bad{background:#fde1de;border-color:#c0392b;color:#c0392b}
+.choices button.good{background:#c8efd6;border-color:#2f9e5b;color:#1f7a42}
+.stars{font-size:26px;text-align:center;min-height:36px;letter-spacing:2px}
+.msg{font-size:24px;font-weight:bold;text-align:center;min-height:40px;margin:6px 0}
+.ok{color:#1f7a42}.ko{color:#c0392b}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.pop{animation:pp .5s}
+@keyframes pp{50%{transform:scale(1.12)}}
+.next,.help{display:block;width:100%;font:inherit;font-size:24px;font-weight:bold;padding:14px;margin-top:10px;border-radius:18px;border:4px solid #5aa9d6;background:#fff}
+.help{font-size:20px;border-color:#e0a800;background:#fff7d6}
+.prog{height:14px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:#4fae6b;width:0;transition:width .3s}
+.celeb{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.celeb span{position:absolute;top:-60px;animation:fall 1.7s linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+.celeb .banner{position:absolute;top:28%;left:50%;transform:translateX(-50%);background:#fff7d6;border:5px solid #e0a800;border-radius:24px;padding:14px 26px;font-size:38px;font-weight:bold;white-space:nowrap;animation:pp .6s}
+.navrow{display:flex;gap:10px;margin-top:10px}
+.navrow button{font:inherit;font-size:22px;font-weight:bold;padding:14px;border-radius:18px;border:4px solid #5aa9d6;background:#fff;color:#1f3a4d}
+#prev{flex:0 0 42%}#next{flex:1;background:#d6eefa}
+.big{font-size:64px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>🧸 Mon, ma ou mes ?</header>
+<main>
+<a class="back" href="francais.html">⬅ Français</a>
+
+<button class="ruleBtn" id="ruleBtn">📘 La règle</button>
+<div class="rule" id="rule">
+  <div class="r1"><b class="mon">MON</b>① un<span class="em">🚲</span>un vélo<br>➜ <b class="mon" style="display:inline;font-size:20px">mon</b> vélo</div>
+  <div class="r2"><b class="ma">MA</b>① une<span class="em">🚗</span>une voiture<br>➜ <b class="ma" style="display:inline;font-size:20px">ma</b> voiture</div>
+  <div class="r3"><b class="mes">MES</b>beaucoup<span class="em">✏️✏️✏️</span>des crayons<br>➜ <b class="mes" style="display:inline;font-size:20px">mes</b> crayons</div>
+</div>
+
+<div class="opts" id="lv">
+  <button data-l="1" class="on">Niveau 1 : mon / mes</button>
+  <button data-l="2">Niveau 2 : ma / mes</button>
+  <button data-l="3">Niveau 3 : mon / ma / mes</button>
+</div>
+<div class="prog"><i id="pr"></i></div>
+<div class="stars" id="stars"></div>
+<div id="game">
+  <div class="card" id="card"></div>
+  <button class="help" id="help">👀 Je veux de l'aide</button>
+  <div class="msg" id="msg"></div>
+  <div class="choices" id="ch"></div>
+  <div class="navrow"><button id="prev" class="hide">⬅ Précédent</button><button id="next" class="hide">Suivant ➜</button></div>
+</div>
+<div class="card hide" id="end"><div class="big">🏆</div><div class="big" id="score" style="font-size:36px"></div>
+  <button class="next" id="again">🔁 Rejouer</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// m = masculin (un), f = féminin (une); p = pluriel si différent de mot+"s"
+const ITEMS=[
+ {w:'vélo',e:'🚲',g:'m'},{w:'ballon',e:'⚽',g:'m'},{w:'lit',e:'🛏️',g:'m'},{w:'nounours',e:'🧸',g:'m',p:'nounours'},
+ {w:'livre',e:'📕',g:'m'},{w:'train',e:'🚂',g:'m'},{w:'sac',e:'🎒',g:'m'},{w:'crayon',e:'✏️',g:'m'},
+ {w:'chat',e:'🐱',g:'m'},{w:'chien',e:'🐶',g:'m'},{w:'camion',e:'🚚',g:'m'},{w:'pantalon',e:'👖',g:'m'},
+ {w:'gâteau',e:'🎂',g:'m',p:'gâteaux'},{w:'avion',e:'✈️',g:'m'},
+ {w:'voiture',e:'🚗',g:'f'},{w:'maison',e:'🏠',g:'f'},{w:'chaise',e:'🪑',g:'f'},{w:'pomme',e:'🍎',g:'f'},
+ {w:'fleur',e:'🌸',g:'f'},{w:'montre',e:'⌚',g:'f'},{w:'glace',e:'🍦',g:'f'},{w:'robe',e:'👗',g:'f'},
+ {w:'casquette',e:'🧢',g:'f'},{w:'banane',e:'🍌',g:'f'},{w:'balle',e:'🎾',g:'f'},{w:'brosse à dents',e:'🪥',g:'f',p:'brosses à dents'},
+ {w:'tasse',e:'☕',g:'f'},{w:'chaussure',e:'👟',g:'f'}
+];
+const N=10;
+let level=1,Q=[],R=[],qi=0,cur=null,done=false,timer=null;
+
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.8;s.speak(u)}catch(e){}}
+
+function buildQuestions(){
+  let pool=ITEMS.filter(x=>level===1?x.g==='m':level===2?x.g==='f':true);
+  pool=shuffle(pool.slice());
+  // moitié singulier, moitié pluriel
+  const plur=shuffle(Array.from({length:N},(_,i)=>i<N/2));
+  const out=[];
+  for(let i=0;i<N;i++){
+    const it=pool[i%pool.length];const many=plur[i];
+    const ans=many?'mes':(it.g==='m'?'mon':'ma');
+    const word=many?(it.p||it.w+'s'):it.w;
+    const n=many?rnd(2,4):1;
+    const opts=level===1?['mon','mes']:level===2?['ma','mes']:['mon','ma','mes'];
+    out.push({it,many,ans,word,n,opts});
+  }
+  return out;
+}
+
+function celebrate(){const o=document.createElement('div');o.className='celeb';const em=['🎉','⭐','✨','🌟','🎊'];
+  let h='<div class="banner">⭐ Bravo ! ⭐</div>';
+  for(let i=0;i<30;i++)h+='<span style="left:'+rnd(0,94)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;font-size:'+rnd(26,46)+'px">'+em[rnd(0,4)]+'</span>';
+  o.innerHTML=h;document.body.appendChild(o);setTimeout(()=>o.remove(),2300)}
+function updateTop(){
+  $('pr').style.width=(R.filter(x=>x!==undefined).length/N*100)+'%';
+  let s='';for(let i=0;i<N;i++){if(R[i]===true)s+='⭐';else if(R[i]===false)s+='▫️'}
+  $('stars').textContent=s}
+function go(i){clearTimeout(timer);if(i<0)return;if(i>=N){finish();return}show(i)}
+function finish(){$('game').classList.add('hide');$('end').classList.remove('hide');
+  $('score').textContent=R.filter(Boolean).length+' / '+N+' du premier coup ! 🌟'}
+function start(){clearTimeout(timer);Q=buildQuestions();R=[];qi=0;$('end').classList.add('hide');$('game').classList.remove('hide');show(0)}
+
+function hintText(){
+  if(cur.many)return '👀 Il y en a beaucoup : des '+cur.word;
+  return '👀 Il y en a ① : '+(cur.it.g==='m'?'un ':'une ')+cur.word;
+}
+function show(i){
+  clearTimeout(timer);qi=i;cur=Q[i];done=false;
+  $('msg').textContent='';$('next').classList.add('hide');$('prev').classList.toggle('hide',i===0);
+  $('card').classList.remove('shake');
+  $('card').innerHTML='<div class="pics'+(cur.many?' many':'')+'">'+cur.it.e.repeat(cur.n)+'</div>'+
+    '<div class="phrase"><span class="blank" id="bl">?</span> '+cur.word+'</div>'+
+    '<div class="hint hide" id="hint"></div>'+
+    '<button class="say" id="say">🔊 Écouter</button>';
+  $('say').onclick=()=>speak(done?cur.ans+' '+cur.word:cur.word);
+  $('help').classList.remove('hide');
+  $('ch').innerHTML=cur.opts.map(v=>'<button class="'+v+'" data-v="'+v+'">'+v.toUpperCase()+'</button>').join('');
+  [...$('ch').children].forEach(b=>b.onclick=()=>answer(b));
+  updateTop();
+}
+function reveal(){
+  const bl=$('bl');bl.textContent=cur.ans;bl.className=cur.ans+' pop';bl.style.borderBottom='none';
+  const h=$('hint');h.classList.remove('hide');
+  h.textContent=(cur.many?'Beaucoup : des '+cur.word:'① : '+(cur.it.g==='m'?'un ':'une ')+cur.word)+'  ➜  '+cur.ans+' '+cur.word;
+  setTimeout(()=>speak(cur.ans+' '+cur.word),300);
+}
+function answer(b){
+  if(done)return;done=true;$('help').classList.add('hide');
+  const ok=b.dataset.v===cur.ans;
+  [...$('ch').children].forEach(x=>x.disabled=true);
+  if(R[qi]===undefined)R[qi]=ok;
+  reveal();updateTop();
+  if(ok){b.classList.add('good');$('msg').innerHTML='<span class="ok">Oui ! '+cur.ans+' '+cur.word+' 🎉</span>';celebrate();timer=setTimeout(()=>go(qi+1),2600)}
+  else{
+    b.classList.add('bad');[...$('ch').children].forEach(x=>{if(x.dataset.v===cur.ans)x.classList.add('good')});
+    void $('card').offsetWidth;$('card').classList.add('shake');
+    $('msg').innerHTML='<span class="ko">Regarde 👆 puis appuie sur Suivant</span>';
+    $('next').classList.remove('hide');
+  }
+}
+$('help').onclick=()=>{if(done)return;const h=$('hint');h.textContent=hintText();h.classList.remove('hide')};
+$('prev').onclick=()=>go(qi-1);$('next').onclick=()=>go(qi+1);$('again').onclick=start;
+$('ruleBtn').onclick=()=>$('rule').classList.toggle('hide');
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#lv button').forEach(x=>x.classList.remove('on'));b.classList.add('on');level=+b.dataset.l;start()});
+start();
+</script>
+</body>
+</html>
