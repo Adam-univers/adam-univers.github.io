@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mémoire LE / LA – jeu pour Adam</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d;min-height:100vh}
+header{background:#cdbff5;padding:14px;text-align:center;font-size:24px;font-weight:bold}
+main{max-width:640px;margin:0 auto;padding:10px 14px 40px}
+a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;border:3px solid #5aa9d6;border-radius:14px;padding:8px 14px;font-size:18px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.opts button{font:inherit;font-size:17px;padding:10px 14px;border:3px solid #8d76d6;background:#fff;border-radius:14px}
+.opts button.on{background:#8d76d6;color:#fff}
+.hide{display:none!important}
+.card{background:#fff;border-radius:24px;border:4px solid #8d76d6;text-align:center;padding:16px 8px;margin:8px 0}
+.km{color:#1F5FBF}.kf{color:#D6336C}
+.stars{font-size:26px;text-align:center;min-height:36px;letter-spacing:2px}
+.msg{font-size:24px;font-weight:bold;text-align:center;min-height:40px;margin:6px 0}
+.ok{color:#1f7a42}.ko{color:#c0392b}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.pop{animation:pp .5s}
+@keyframes pp{50%{transform:scale(1.12)}}
+.next,.help{display:block;width:100%;font:inherit;font-size:24px;font-weight:bold;padding:14px;margin-top:10px;border-radius:18px;border:4px solid #5aa9d6;background:#fff;color:#1f3a4d}
+.help{font-size:20px;border-color:#e0a800;background:#fff7d6}
+.prog{height:14px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:#4fae6b;width:0;transition:width .3s}
+.celeb{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.celeb span{position:absolute;top:-60px;animation:fall 1.7s linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+.celeb .banner{position:absolute;top:28%;left:50%;transform:translateX(-50%);background:#fff7d6;border:5px solid #e0a800;border-radius:24px;padding:14px 26px;font-size:38px;font-weight:bold;white-space:nowrap;animation:pp .6s}
+.big{font-size:64px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.c{height:96px;border-radius:16px;border:4px solid #8d76d6;background:#8d76d6;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:22px;color:#fff;cursor:pointer;text-align:center;padding:2px}
+.c.open,.c.done{background:#fff}
+.c.open.km,.c.done.km{border-color:#1F5FBF;color:#1F5FBF;background:#e6efff}
+.c.open.kf,.c.done.kf{border-color:#D6336C;color:#D6336C;background:#ffe6f0}
+.c.pic.open,.c.pic.done{border-color:#aaa;background:#fff}
+.c .e{font-size:54px}
+.c.done{opacity:.75}
+.tries{text-align:center;font-size:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>🃏 Mémoire LE / LA</header>
+<main>
+<a class="back" href="francais.html">⬅ Français</a>
+<div class="opts" id="th">
+  <button data-v="maison" class="on">🏠 Maison et école</button>
+  <button data-v="animaux">🐾 Animaux</button>
+  <button data-v="manger">🍎 À manger</button>
+  <button data-v="tout">🔀 Tout</button>
+</div>
+<div class="tries" id="tries"></div>
+<div class="msg" id="msg">Trouve l'image et son mot 🔵🩷</div>
+<div class="grid" id="grid"></div>
+<div class="card hide" id="end"><div class="big">🏆</div><div class="big" id="score" style="font-size:32px"></div>
+  <button class="next" id="again">🔁 Rejouer</button></div>
+</main>
+<script>
+const W=[
+['livre','📕','m','maison'],['crayon','✏️','m','maison'],['sac','🎒','m','maison'],['règle','📏','f','maison'],['lit','🛏️','m','maison'],['chaise','🪑','f','maison'],['porte','🚪','f','maison'],['fenêtre','🪟','f','maison'],['clé','🔑','f','maison'],['téléphone','📱','m','maison'],['télé','📺','f','maison'],['ballon','⚽','m','maison'],['balle','🎾','f','maison'],['vélo','🚲','m','maison'],['voiture','🚗','f','maison'],['train','🚂','m','maison'],['camion','🚚','m','maison'],['maison','🏠','f','maison'],['nounours','🧸','m','maison'],['montre','⌚','f','maison'],['tasse','☕','f','maison'],['cadeau','🎁','m','maison'],['brosse à dents','🪥','f','maison'],['robe','👗','f','maison'],['pantalon','👖','m','maison'],['casquette','🧢','f','maison'],['chapeau','🎩','m','maison'],['chaussure','👟','f','maison'],['parapluie','☂️','m','maison'],['soleil','☀️','m','maison'],['lune','🌙','f','maison'],['fleur','🌸','f','maison'],
+['chat','🐱','m','animaux'],['chien','🐶','m','animaux'],['cheval','🐴','m','animaux'],['vache','🐄','f','animaux'],['cochon','🐷','m','animaux'],['poule','🐔','f','animaux'],['lapin','🐰','m','animaux'],['souris','🐭','f','animaux'],['poisson','🐟','m','animaux'],['tortue','🐢','f','animaux'],['lion','🦁','m','animaux'],['grenouille','🐸','f','animaux'],['singe','🐵','m','animaux'],['girafe','🦒','f','animaux'],['canard','🦆','m','animaux'],['baleine','🐳','f','animaux'],
+['pomme','🍎','f','manger'],['banane','🍌','f','manger'],['fraise','🍓','f','manger'],['citron','🍋','m','manger'],['carotte','🥕','f','manger'],['pain','🍞','m','manger'],['pizza','🍕','f','manger'],['fromage','🧀','m','manger'],['gâteau','🎂','m','manger'],['glace','🍦','f','manger'],['tomate','🍅','f','manger'],['raisin','🍇','m','manger'],['poire','🍐','f','manger'],['lait','🥛','m','manger'],['cerise','🍒','f','manger'],['bonbon','🍬','m','manger']
+].map(([w,e,g,t])=>({w,e,g,t}));
+const ART={m:'le',f:'la'};
+const $=id=>document.getElementById(id);
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.75;s.speak(u)}catch(e){}}
+function celebrate(txt){const o=document.createElement('div');o.className='celeb';const em=['🎉','⭐','✨','🌟','🎊'];
+  let h='<div class="banner">'+(txt||'⭐ Bravo ! ⭐')+'</div>';
+  for(let i=0;i<30;i++)h+='<span style="left:'+rnd(0,94)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;font-size:'+rnd(26,46)+'px">'+em[rnd(0,4)]+'</span>';
+  o.innerHTML=h;document.body.appendChild(o);setTimeout(()=>o.remove(),2300)}
+function group(id,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b.dataset.v)})}
+function pool(theme){return W.filter(x=>theme==='tout'||x.t===theme)}
+
+const P=6;let theme='maison',C=[],open=[],lock=false,tries=0,found=0;
+function start(){
+  // 3 le + 3 la si possible
+  const p=pool(theme),m=shuffle(p.filter(x=>x.g==='m')).slice(0,3),f=shuffle(p.filter(x=>x.g==='f')).slice(0,3);
+  const items=m.concat(f);
+  C=shuffle(items.flatMap((x,i)=>[{i,pic:true,x},{i,pic:false,x}]));
+  open=[];lock=false;tries=0;found=0;$('end').classList.add('hide');$('grid').classList.remove('hide');
+  $('msg').textContent="Trouve l'image et son mot 🔵🩷";
+  $('grid').innerHTML=C.map((c,j)=>'<div class="c '+(c.pic?'pic':(c.x.g==='m'?'km':'kf'))+'" data-j="'+j+'">?</div>').join('');
+  [...$('grid').children].forEach(d=>d.onclick=()=>flip(+d.dataset.j));$('tries').textContent=''}
+function face(c){return c.pic?'<span class="e">'+c.x.e+'</span>':ART[c.x.g]+' '+c.x.w}
+function flip(j){
+  const d=$('grid').children[j];if(lock||d.classList.contains('open')||d.classList.contains('done'))return;
+  d.classList.add('open');d.innerHTML=face(C[j]);if(!C[j].pic)speak(ART[C[j].x.g]+' '+C[j].x.w);
+  open.push(j);if(open.length<2)return;
+  tries++;$('tries').textContent='Essais : '+tries;
+  const [a,b]=open;open=[];
+  if(C[a].i===C[b].i){[a,b].forEach(k=>{const e=$('grid').children[k];e.classList.remove('open');e.classList.add('done','pop')});
+    found++;const x=C[a].x;$('msg').innerHTML='<span class="'+(x.g==='m'?'km':'kf')+'">'+x.e+' '+ART[x.g]+' '+x.w+' 🎉</span>';speak(ART[x.g]+' '+x.w);
+    if(found===P)setTimeout(()=>{celebrate();$('grid').classList.add('hide');$('end').classList.remove('hide');$('score').textContent='Bravo ! '+tries+' essais 🌟'},1000)}
+  else{lock=true;setTimeout(()=>{[a,b].forEach(k=>{const e=$('grid').children[k];e.classList.remove('open');e.innerHTML='?'});lock=false},1300)}
+}
+$('again').onclick=start;
+group('th',v=>{theme=v;start()});
+start();
+</script>
+</body>
+</html>

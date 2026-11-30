@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mon, ma ou mes ? – jeu pour Adam</title>
+<title>Mon, ton, son… – jeu pour Adam</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d;min-height:100vh}
@@ -15,11 +15,11 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 .opts button.on{background:#8d76d6;color:#fff}
 .hide{display:none!important}
 .card{background:#fff;border-radius:24px;border:4px solid #8d76d6;text-align:center;padding:16px 8px;margin:8px 0}
-.mon{color:#1F5FBF}.ma{color:#E8730C}.mes{color:#2f9e5b}
+.km{color:#1F5FBF}.kf{color:#D6336C}.kp{color:#2f9e5b}.kmf{color:#7048c9}
 .rule{display:flex;gap:8px;margin:8px 0}
 .rule div{flex:1;background:#fff;border-radius:18px;border:4px solid;padding:10px 4px;text-align:center;font-size:17px}
 .rule b{display:block;font-size:32px}
-.rule .r1{border-color:#1F5FBF}.rule .r2{border-color:#E8730C}.rule .r3{border-color:#2f9e5b}
+.rule .km{border-color:#1F5FBF}.rule .kf{border-color:#D6336C}.rule .kp{border-color:#2f9e5b}.rule .kmf{border-color:#7048c9}
 .rule .em{font-size:30px;display:block;margin:4px 0}
 .ruleBtn{display:block;width:100%;font:inherit;font-size:20px;font-weight:bold;padding:10px;border-radius:16px;border:3px solid #8d76d6;background:#f1ecff;color:#1f3a4d}
 .pics{font-size:84px;line-height:1.1;min-height:100px;letter-spacing:4px}
@@ -30,7 +30,10 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 .say{font:inherit;font-size:22px;border:3px solid #5aa9d6;background:#fff;border-radius:14px;padding:6px 14px;margin-top:8px}
 .choices{display:flex;gap:12px}
 .choices button{flex:1;font:inherit;font-size:40px;font-weight:bold;padding:18px 4px;border-radius:20px;border:4px solid;background:#fff}
-.choices button.mon{border-color:#1F5FBF}.choices button.ma{border-color:#E8730C}.choices button.mes{border-color:#2f9e5b}
+.choices button.km{border-color:#1F5FBF}.choices button.kf{border-color:#D6336C}.choices button.kp{border-color:#2f9e5b}.choices button.kmf{border-color:#7048c9}
+.who{font-size:26px;font-weight:bold;margin-bottom:4px}.who span{font-size:46px;vertical-align:middle}
+.rule div span.t{color:#1f3a4d}
+.opts.pp button{border-color:#5aa9d6}.opts.pp button.on{background:#5aa9d6}
 .choices button.bad{background:#fde1de;border-color:#c0392b;color:#c0392b}
 .choices button.good{background:#c8efd6;border-color:#2f9e5b;color:#1f7a42}
 .stars{font-size:26px;text-align:center;min-height:36px;letter-spacing:2px}
@@ -55,16 +58,22 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 </style>
 </head>
 <body>
-<header>🧸 Mon, ma ou mes ?</header>
+<header>🧸 Mon, ton, son… ?</header>
 <main>
 <a class="back" href="francais.html">⬅ Français</a>
 
-<button class="ruleBtn" id="ruleBtn">📘 La règle</button>
-<div class="rule" id="rule">
-  <div class="r1"><b class="mon">MON</b>① un<span class="em">🚲</span>un vélo<br>➜ <b class="mon" style="display:inline;font-size:20px">mon</b> vélo</div>
-  <div class="r2"><b class="ma">MA</b>① une<span class="em">🚗</span>une voiture<br>➜ <b class="ma" style="display:inline;font-size:20px">ma</b> voiture</div>
-  <div class="r3"><b class="mes">MES</b>beaucoup<span class="em">✏️✏️✏️</span>des crayons<br>➜ <b class="mes" style="display:inline;font-size:20px">mes</b> crayons</div>
+<div class="opts pp" id="pp">
+  <button data-p="moi" class="on">🙋 Moi</button>
+  <button data-p="toi">👉 Toi</button>
+  <button data-p="lui">👦👧 Lui / Elle</button>
+  <button data-p="nous">👨‍👩‍👦 Nous</button>
+  <button data-p="vous">👉👉 Vous</button>
+  <button data-p="eux">👫 Eux</button>
+  <button data-p="mix">🔀 Tout</button>
 </div>
+
+<button class="ruleBtn" id="ruleBtn">📘 La règle</button>
+<div class="rule" id="rule"></div>
 
 <div class="opts" id="lv">
   <button data-l="1" class="on">Niveau 1 : 🚲 un…</button>
@@ -88,35 +97,65 @@ const $=id=>document.getElementById(id);
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
 
-// m = masculin (un), f = féminin (une); p = pluriel si différent de mot+"s"
 const ITEMS=[
  {w:'vélo',e:'🚲',g:'m'},{w:'ballon',e:'⚽',g:'m'},{w:'lit',e:'🛏️',g:'m'},{w:'nounours',e:'🧸',g:'m',p:'nounours'},
  {w:'livre',e:'📕',g:'m'},{w:'train',e:'🚂',g:'m'},{w:'sac',e:'🎒',g:'m'},{w:'crayon',e:'✏️',g:'m'},
  {w:'chat',e:'🐱',g:'m'},{w:'chien',e:'🐶',g:'m'},{w:'camion',e:'🚚',g:'m'},{w:'pantalon',e:'👖',g:'m'},
- {w:'gâteau',e:'🎂',g:'m',p:'gâteaux'},{w:'avion',e:'✈️',g:'m'},
+ {w:'gâteau',e:'🎂',g:'m',p:'gâteaux'},{w:'chapeau',e:'🎩',g:'m',p:'chapeaux'},
  {w:'voiture',e:'🚗',g:'f'},{w:'maison',e:'🏠',g:'f'},{w:'chaise',e:'🪑',g:'f'},{w:'pomme',e:'🍎',g:'f'},
  {w:'fleur',e:'🌸',g:'f'},{w:'montre',e:'⌚',g:'f'},{w:'glace',e:'🍦',g:'f'},{w:'robe',e:'👗',g:'f'},
  {w:'casquette',e:'🧢',g:'f'},{w:'banane',e:'🍌',g:'f'},{w:'balle',e:'🎾',g:'f'},{w:'brosse à dents',e:'🪥',g:'f',p:'brosses à dents'},
  {w:'tasse',e:'☕',g:'f'},{w:'chaussure',e:'👟',g:'f'}
 ];
+// formes : m = un (masculin), f = une (féminin), p = beaucoup
+const P={
+ moi:{e:'🙋',t:"C'est à moi",f:{m:'mon',f:'ma',p:'mes'}},
+ toi:{e:'👉',t:"C'est à toi",f:{m:'ton',f:'ta',p:'tes'}},
+ lui:{e:'👦',t:"C'est à lui",f:{m:'son',f:'sa',p:'ses'}},
+ elle:{e:'👧',t:"C'est à elle",f:{m:'son',f:'sa',p:'ses'}},
+ nous:{e:'👨‍👩‍👦',t:"C'est à nous",f:{m:'notre',f:'notre',p:'nos'}},
+ vous:{e:'👉👉',t:"C'est à vous",f:{m:'votre',f:'votre',p:'vos'}},
+ eux:{e:'👫',t:"C'est à eux",f:{m:'leur',f:'leur',p:'leurs'}}
+};
 const N=10;
-let level=1,Q=[],R=[],qi=0,cur=null,done=false,timer=null;
+let level=1,person='moi',Q=[],R=[],qi=0,cur=null,done=false,timer=null;
 
+// classe de couleur d'une forme dans une personne
+function kindOf(pp,form){if(['mes','tes','ses','nos','vos','leurs'].includes(form))return 'kp';if(['notre','votre','leur'].includes(form))return 'kmf';return ['mon','ton','son'].includes(form)?'km':'kf'}
 function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.8;s.speak(u)}catch(e){}}
 
+function drawRule(){
+  const pp=person==='mix'?'moi':person==='lui'?'lui':person;
+  const f=P[pp].f, two=f.m===f.f;
+  const who=person==='lui'?'👦👧 à lui / à elle':P[pp].e+' '+P[pp].t.replace("C'est ",'');
+  let h='';
+  if(two)h+='<div class="kmf"><b class="kmf">'+f.m.toUpperCase()+'</b>① un / une<span class="em">🚲 🚗</span><span class="t">'+f.m+' vélo<br>'+f.m+' voiture</span></div>';
+  else{
+    h+='<div class="km"><b class="km">'+f.m.toUpperCase()+'</b>① un<span class="em">🚲</span><span class="t">un vélo<br>➜ '+f.m+' vélo</span></div>';
+    h+='<div class="kf"><b class="kf">'+f.f.toUpperCase()+'</b>① une<span class="em">🚗</span><span class="t">une voiture<br>➜ '+f.f+' voiture</span></div>';
+  }
+  h+='<div class="kp"><b class="kp">'+f.p.toUpperCase()+'</b>beaucoup<span class="em">✏️✏️✏️</span><span class="t">des crayons<br>➜ '+f.p+' crayons</span></div>';
+  $('rule').innerHTML=(person==='mix'?'<div style="flex:1;border-color:#5aa9d6">🙋 mon ma mes<br>👉 ton ta tes<br>👦👧 son sa ses<br>👨‍👩‍👦 notre nos<br>👉👉 votre vos<br>👫 leur leurs</div>':h);
+  $('rule').title=who;
+}
+
 function buildQuestions(){
-  let pool=ITEMS.filter(x=>level===1?x.g==='m':level===2?x.g==='f':true);
-  pool=shuffle(pool.slice());
-  // moitié singulier, moitié pluriel
+  let pool=shuffle(ITEMS.filter(x=>level===1?x.g==='m':level===2?x.g==='f':true));
   const plur=shuffle(Array.from({length:N},(_,i)=>i<N/2));
+  const allP=Object.keys(P);
   const out=[];
   for(let i=0;i<N;i++){
-    const it=pool[i%pool.length];const many=plur[i];
-    const ans=many?'mes':(it.g==='m'?'mon':'ma');
-    const word=many?(it.p||it.w+'s'):it.w;
-    const n=many?rnd(2,4):1;
-    const opts=['mon','ma','mes'];
-    out.push({it,many,ans,word,n,opts});
+    const it=pool[i%pool.length],many=plur[i];
+    let pp=person==='mix'?allP[rnd(0,allP.length-1)]:person==='lui'?(Math.random()<.5?'lui':'elle'):person;
+    const k=many?'p':it.g;
+    const ans=P[pp].f[k];
+    let opts;
+    if(person==='mix'){
+      // même sorte (un / une / beaucoup), personnes différentes
+      const others=shuffle([...new Set(allP.map(x=>P[x].f[k]))].filter(x=>x!==ans)).slice(0,2);
+      opts=shuffle([ans,...others]);
+    }else opts=[...new Set([P[pp].f.m,P[pp].f.f,P[pp].f.p])];
+    out.push({it,many,ans,pp,k,word:many?(it.p||it.w+'s'):it.w,n:many?rnd(2,4):1,opts});
   }
   return out;
 }
@@ -132,30 +171,30 @@ function updateTop(){
 function go(i){clearTimeout(timer);if(i<0)return;if(i>=N){finish();return}show(i)}
 function finish(){$('game').classList.add('hide');$('end').classList.remove('hide');
   $('score').textContent=R.filter(Boolean).length+' / '+N+' du premier coup ! 🌟'}
-function start(){clearTimeout(timer);Q=buildQuestions();R=[];qi=0;$('end').classList.add('hide');$('game').classList.remove('hide');show(0)}
+function start(){clearTimeout(timer);drawRule();Q=buildQuestions();R=[];qi=0;$('end').classList.add('hide');$('game').classList.remove('hide');show(0)}
 
-function hintText(){
-  if(cur.many)return '👀 Il y en a beaucoup : des '+cur.word;
-  return '👀 Il y en a ① : '+(cur.it.g==='m'?'un ':'une ')+cur.word;
-}
+function base(){return cur.many?'beaucoup : des '+cur.word:'① : '+(cur.it.g==='m'?'un ':'une ')+cur.word}
 function show(i){
   clearTimeout(timer);qi=i;cur=Q[i];done=false;
   $('msg').textContent='';$('next').classList.add('hide');$('prev').classList.toggle('hide',i===0);
   $('card').classList.remove('shake');
-  $('card').innerHTML='<div class="pics'+(cur.many?' many':'')+'">'+cur.it.e.repeat(cur.n)+'</div>'+
+  const p=P[cur.pp];
+  $('card').innerHTML='<div class="who"><span>'+p.e+'</span> '+p.t+'</div>'+
+    '<div class="pics'+(cur.many?' many':'')+'">'+cur.it.e.repeat(cur.n)+'</div>'+
     '<div class="phrase"><span class="blank" id="bl">?</span> '+cur.word+'</div>'+
     '<div class="hint hide" id="hint"></div>'+
     '<button class="say" id="say">🔊 Écouter</button>';
-  $('say').onclick=()=>speak(done?cur.ans+' '+cur.word:cur.word);
+  $('say').onclick=()=>speak(done?cur.ans+' '+cur.word:p.t+'. '+cur.word);
   $('help').classList.remove('hide');
-  $('ch').innerHTML=cur.opts.map(v=>'<button class="'+v+'" data-v="'+v+'">'+v.toUpperCase()+'</button>').join('');
+  $('ch').innerHTML=cur.opts.map(v=>'<button class="'+kindOf(cur.pp,v)+'" data-v="'+v+'">'+v.toUpperCase()+'</button>').join('');
+  if(cur.opts.length>3)$('ch').style.flexWrap='wrap';
   [...$('ch').children].forEach(b=>b.onclick=()=>answer(b));
   updateTop();
 }
 function reveal(){
-  const bl=$('bl');bl.textContent=cur.ans;bl.className=cur.ans+' pop';bl.style.borderBottom='none';
+  const bl=$('bl');bl.textContent=cur.ans;bl.className=kindOf(cur.pp,cur.ans)+' pop';bl.style.borderBottom='none';
   const h=$('hint');h.classList.remove('hide');
-  h.textContent=(cur.many?'Beaucoup : des '+cur.word:'① : '+(cur.it.g==='m'?'un ':'une ')+cur.word)+'  ➜  '+cur.ans+' '+cur.word;
+  h.textContent=P[cur.pp].e+' + '+base()+'  ➜  '+cur.ans+' '+cur.word;
   setTimeout(()=>speak(cur.ans+' '+cur.word),300);
 }
 function answer(b){
@@ -172,11 +211,13 @@ function answer(b){
     $('next').classList.remove('hide');
   }
 }
-$('help').onclick=()=>{if(done)return;const h=$('hint');h.textContent=hintText();h.classList.remove('hide')};
+$('help').onclick=()=>{if(done)return;const h=$('hint');h.textContent='👀 '+P[cur.pp].t+' '+P[cur.pp].e+'  +  '+base();h.classList.remove('hide')};
 $('prev').onclick=()=>go(qi-1);$('next').onclick=()=>go(qi+1);$('again').onclick=start;
 $('ruleBtn').onclick=()=>$('rule').classList.toggle('hide');
-document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#lv button').forEach(x=>x.classList.remove('on'));b.classList.add('on');level=+b.dataset.l;start()});
+function group(id,attr,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b.dataset[attr]);start()})}
+group('lv','l',v=>level=+v);
+group('pp','p',v=>person=v);
 start();
 </script>
 </body>
