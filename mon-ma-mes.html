@@ -67,9 +67,9 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 </div>
 
 <div class="opts" id="lv">
-  <button data-l="1" class="on">Niveau 1 : mon / mes</button>
-  <button data-l="2">Niveau 2 : ma / mes</button>
-  <button data-l="3">Niveau 3 : mon / ma / mes</button>
+  <button data-l="1" class="on">Niveau 1 : 🚲 un…</button>
+  <button data-l="2">Niveau 2 : 🚗 une…</button>
+  <button data-l="3">Niveau 3 : tout mélangé</button>
 </div>
 <div class="prog"><i id="pr"></i></div>
 <div class="stars" id="stars"></div>
@@ -115,7 +115,7 @@ function buildQuestions(){
     const ans=many?'mes':(it.g==='m'?'mon':'ma');
     const word=many?(it.p||it.w+'s'):it.w;
     const n=many?rnd(2,4):1;
-    const opts=level===1?['mon','mes']:level===2?['ma','mes']:['mon','ma','mes'];
+    const opts=['mon','ma','mes'];
     out.push({it,many,ans,word,n,opts});
   }
   return out;
