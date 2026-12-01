@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les bébés des animaux – jeu pour Adam</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d;min-height:100vh}
+header{background:#a8e0bd;padding:14px;text-align:center;font-size:24px;font-weight:bold}
+main{max-width:640px;margin:0 auto;padding:10px 14px 40px}
+a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;border:3px solid #5aa9d6;border-radius:14px;padding:8px 14px;font-size:18px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.opts button{font:inherit;font-size:17px;padding:10px 14px;border:3px solid #4fae6b;background:#fff;border-radius:14px}
+.opts button.on{background:#4fae6b;color:#fff}
+.hide{display:none!important}
+.card{background:#fff;border-radius:24px;border:4px solid #4fae6b;text-align:center;padding:16px 8px;margin:8px 0}
+.stars{font-size:26px;text-align:center;min-height:36px;letter-spacing:2px}
+.prog{height:14px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:#4fae6b;width:0;transition:width .3s}
+.msg{font-size:24px;font-weight:bold;text-align:center;min-height:40px;margin:6px 0}
+.ok{color:#1f7a42}.ko{color:#c0392b}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.pop{animation:pp .5s}
+@keyframes pp{50%{transform:scale(1.12)}}
+.pic{font-size:110px;line-height:1.1}
+.pic.baby{font-size:64px;position:relative;display:inline-block}
+.pic.baby::after{content:"🍼";position:absolute;right:-34px;bottom:-4px;font-size:34px}
+.nm{font-size:40px;font-weight:bold;margin-top:4px}
+.arrow{font-size:40px;color:#4fae6b;margin:4px 0}
+.baby-name{font-size:48px;font-weight:bold;margin-top:6px}
+.sfx{border-radius:8px;padding:0 4px}
+.s-eau{background:#fff176}.s-on{background:#a5d86b}.s-in{background:#ffc1d9}.s-et{background:#bde0ff}.s-ain{background:#ffd9a8}
+.say{font:inherit;font-size:22px;border:3px solid #5aa9d6;background:#fff;border-radius:14px;padding:8px 16px;margin-top:10px}
+.reveal,.next{display:block;width:100%;font:inherit;font-size:24px;font-weight:bold;padding:14px;margin-top:10px;border-radius:18px;border:4px solid #5aa9d6;background:#fff;color:#1f3a4d}
+.reveal{background:#fff7d6;border-color:#e0a800}
+.choices{display:grid;gap:10px;margin-top:8px}
+.choices.w button{font:inherit;font-size:34px;font-weight:bold;padding:16px 8px;border-radius:20px;border:4px solid #5aa9d6;background:#fff;color:#1f3a4d}
+.choices.p{grid-template-columns:repeat(3,1fr)}
+.choices.p button{font:inherit;font-size:68px;padding:12px 2px;border-radius:20px;border:4px solid #5aa9d6;background:#fff}
+.choices button.bad{background:#fde1de;border-color:#c0392b;color:#c0392b}
+.choices button.good{background:#c8efd6;border-color:#2f9e5b;color:#1f7a42}
+.navrow{display:flex;gap:10px;margin-top:10px}
+.navrow button{font:inherit;font-size:22px;font-weight:bold;padding:14px;border-radius:18px;border:4px solid #5aa9d6;background:#fff;color:#1f3a4d}
+#prev{flex:0 0 42%}#next{flex:1;background:#d6eefa}
+.celeb{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.celeb span{position:absolute;top:-60px;animation:fall 1.7s linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
+.celeb .banner{position:absolute;top:28%;left:50%;transform:translateX(-50%);background:#fff7d6;border:5px solid #e0a800;border-radius:24px;padding:14px 26px;font-size:38px;font-weight:bold;white-space:nowrap;animation:pp .6s}
+.big{font-size:64px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>🍼 Les bébés des animaux</header>
+<main>
+<a class="back" href="sciences.html">⬅ Sciences</a>
+<div class="opts" id="md">
+  <button data-v="learn" class="on">👀 Découvre</button>
+  <button data-v="baby">🍼 Quel est le bébé ?</button>
+  <button data-v="mum">🐾 Qui est la maman ?</button>
+</div>
+
+<!-- Découvre -->
+<div id="learn">
+  <div class="card" id="lcard"></div>
+  <div class="navrow"><button id="prev">⬅ Avant</button><button id="next">Suivant ➜</button></div>
+</div>
+
+<!-- Jeux -->
+<div id="game" class="hide">
+  <div class="prog"><i id="pr"></i></div>
+  <div class="stars" id="stars"></div>
+  <div class="card" id="card"></div>
+  <div class="msg" id="msg"></div>
+  <div class="choices" id="ch"></div>
+  <button class="next hide" id="gnext">Suivant ➜</button>
+</div>
+<div class="card hide" id="end"><div class="big">🏆</div><div class="big" id="score" style="font-size:36px"></div>
+  <button class="next" id="again">🔁 Rejouer</button></div>
+</main>
+<script>
+// a = adulte, art = article de l'adulte, b = bébé, base = début du mot, sfx = fin colorée, cls = couleur
+const A=[
+{e:'🦁',a:'lion',art:'le',b:'lionceau',base:'lionc',sfx:'eau',cls:'s-eau',ba:'le'},
+{e:'🐴',a:'cheval',art:'le',b:'poulain',base:'poul',sfx:'ain',cls:'s-ain',ba:'le'},
+{e:'🦆',a:'canard',art:'le',b:'caneton',base:'canet',sfx:'on',cls:'s-on',ba:'le'},
+{e:'🐷',a:'cochon',art:'le',b:'cochonnet',base:'cochonn',sfx:'et',cls:'s-et',ba:'le'},
+{e:'🐄',a:'vache',art:'la',b:'veau',base:'v',sfx:'eau',cls:'s-eau',ba:'le'},
+{e:'🐘',a:'éléphant',art:"l'",b:'éléphanteau',base:'éléphant',sfx:'eau',cls:'s-eau',ba:"l'"},
+{e:'🦒',a:'girafe',art:'la',b:'girafon',base:'giraf',sfx:'on',cls:'s-on',ba:'le'},
+{e:'🐻',a:'ours',art:"l'",b:'ourson',base:'ours',sfx:'on',cls:'s-on',ba:"l'"},
+{e:'🐔',a:'poule',art:'la',b:'poussin',base:'pouss',sfx:'in',cls:'s-in',ba:'le'}
+];
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const withArt=(art,w)=>art==="l'"?"l'"+w:art+' '+w;
+function speak(t,rate){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=rate||.7;s.speak(u)}catch(e){}}
+// petits sons (sans fichier) : « ding » de réussite et « bop » d'erreur
+let AC=null;
+function tone(freqs,dur,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
+  freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur);t+=dur*.8})}catch(e){}}
+const ding=()=>tone([660,880,1100],.18);
+const bop=()=>tone([220,180],.22,'square');
+function celebrate(txt){const o=document.createElement('div');o.className='celeb';const em=['🎉','⭐','✨','🌟','🎊','🍼'];
+  let h='<div class="banner">'+(txt||'⭐ Bravo ! ⭐')+'</div>';
+  for(let i=0;i<30;i++)h+='<span style="left:'+rnd(0,94)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;font-size:'+rnd(26,46)+'px">'+em[rnd(0,5)]+'</span>';
+  o.innerHTML=h;document.body.appendChild(o);setTimeout(()=>o.remove(),2300)}
+const babyHTML=x=>'<span>'+x.base+'</span><span class="sfx '+x.cls+'">'+x.sfx+'</span>';
+const sentence=x=>'Le bébé '+(x.art==="l'"?"de l'":x.art==='le'?'du ':'de la ')+x.a+', c\'est '+withArt(x.ba,x.b);
+
+/* ---------- Découvre ---------- */
+let li=0,shown=false;
+function showLearn(i){
+  li=(i+A.length)%A.length;shown=false;const x=A[li];
+  $('lcard').innerHTML='<div class="pic">'+x.e+'</div><div class="nm">'+withArt(x.art,x.a)+'</div>'
+   +'<button class="say" id="s1">🔊 Écouter</button>'
+   +'<button class="reveal" id="rv">🍼 Où est son bébé ?</button><div id="bb"></div>';
+  $('s1').onclick=()=>speak(withArt(x.art,x.a));
+  $('rv').onclick=reveal;
+}
+function reveal(){
+  const x=A[li];if(shown)return;shown=true;$('rv').classList.add('hide');
+  $('bb').innerHTML='<div class="arrow">⬇</div><div class="pic baby pop">'+x.e+'</div><div class="baby-name pop">'+withArt(x.ba,'')+babyHTML(x)+'</div>'
+   +'<button class="say" id="s2">🔊 Écouter le bébé</button>';
+  $('s2').onclick=()=>speak(sentence(x));
+  ding();setTimeout(()=>speak(sentence(x)),350);
+}
+$('prev').onclick=()=>showLearn(li-1);$('next').onclick=()=>showLearn(li+1);
+
+/* ---------- Jeux ---------- */
+const N=9;let mode='learn',Q=[],R=[],qi=0,cur=null,done=false,timer=null;
+function updateTop(){$('pr').style.width=(R.filter(x=>x!==undefined).length/N*100)+'%';
+  let s='';for(let i=0;i<N;i++){if(R[i]===true)s+='⭐';else if(R[i]===false)s+='▫️'}$('stars').textContent=s}
+function startGame(){clearTimeout(timer);Q=shuffle(A.slice());R=[];$('end').classList.add('hide');$('game').classList.remove('hide');showQ(0)}
+function go(i){clearTimeout(timer);if(i>=N){$('game').classList.add('hide');$('end').classList.remove('hide');$('score').textContent=R.filter(Boolean).length+' / '+N+' du premier coup ! 🌟';return}showQ(i)}
+function showQ(i){
+  clearTimeout(timer);qi=i;cur=Q[i];done=false;$('msg').textContent='';$('gnext').classList.add('hide');
+  const others=shuffle(A.filter(x=>x!==cur)).slice(0,2);const opts=shuffle([cur,...others]);
+  if(mode==='baby'){
+    $('card').innerHTML='<div class="pic">'+cur.e+'</div><div class="nm">'+withArt(cur.art,cur.a)+'</div><div style="font-size:26px;margin-top:6px">Quel est son bébé ? 🍼</div><button class="say" id="sq">🔊 Écouter</button>';
+    $('sq').onclick=()=>speak(withArt(cur.art,cur.a)+'. Quel est son bébé ?');
+    $('ch').className='choices w';
+    $('ch').innerHTML=opts.map((o,k)=>'<button data-k="'+k+'">'+withArt(o.ba,o.b)+'</button>').join('');
+  }else{
+    $('card').innerHTML='<div class="pic baby">'+'❓'+'</div><div class="baby-name">'+withArt(cur.ba,'')+babyHTML(cur)+'</div><div style="font-size:26px;margin-top:6px">Qui est sa maman ?</div><button class="say" id="sq">🔊 Écouter</button>';
+    $('sq').onclick=()=>speak(withArt(cur.ba,cur.b)+'. Qui est sa maman ?');
+    $('ch').className='choices p';
+    $('ch').innerHTML=opts.map((o,k)=>'<button data-k="'+k+'">'+o.e+'</button>').join('');
+  }
+  $('ch').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>answer(b,opts[k]));
+  updateTop();
+  setTimeout(()=>speak(mode==='baby'?withArt(cur.art,cur.a)+'. Quel est son bébé ?':withArt(cur.ba,cur.b)+'. Qui est sa maman ?'),200);
+}
+function answer(b,o){
+  if(done&&o!==cur)return;if(done)return;
+  const ok=o===cur;
+  if(R[qi]===undefined)R[qi]=ok;
+  if(ok){
+    done=true;$('ch').querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('good');
+    if(mode==='baby')$('card').querySelector('.nm').insertAdjacentHTML('afterend','<div class="baby-name pop">→ '+withArt(cur.ba,'')+babyHTML(cur)+'</div>');
+    else $('card').querySelector('.pic').textContent=cur.e;
+    $('msg').innerHTML='<span class="ok">Oui ! '+withArt(cur.ba,cur.b)+' 🎉</span>';
+    ding();celebrate();setTimeout(()=>speak(sentence(cur)),300);updateTop();timer=setTimeout(()=>go(qi+1),3200);
+  }else{
+    b.classList.add('bad');b.disabled=true;bop();$('card').classList.remove('shake');void $('card').offsetWidth;$('card').classList.add('shake');
+    $('msg').innerHTML='<span class="ko">Essaie encore 💪</span>';updateTop();
+  }
+}
+$('gnext').onclick=()=>go(qi+1);$('again').onclick=startGame;
+
+document.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#md button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.v;clearTimeout(timer);
+  $('end').classList.add('hide');
+  if(mode==='learn'){$('game').classList.add('hide');$('learn').classList.remove('hide');showLearn(0)}
+  else{$('learn').classList.add('hide');startGame()}
+});
+showLearn(0);
+</script>
+</body>
+</html>
