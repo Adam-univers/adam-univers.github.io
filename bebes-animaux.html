@@ -109,7 +109,7 @@ function celebrate(txt){const o=document.createElement('div');o.className='celeb
   for(let i=0;i<30;i++)h+='<span style="left:'+rnd(0,94)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;font-size:'+rnd(26,46)+'px">'+em[rnd(0,5)]+'</span>';
   o.innerHTML=h;document.body.appendChild(o);setTimeout(()=>o.remove(),2300)}
 const babyHTML=x=>'<span>'+x.base+'</span><span class="sfx '+x.cls+'">'+x.sfx+'</span>';
-const sentence=x=>'Le bébé '+(x.art==="l'"?"de l'":x.art==='le'?'du ':'de la ')+x.a+', c\'est '+withArt(x.ba,x.b);
+const sentence=x=>x.b;
 
 /* ---------- Découvre ---------- */
 let li=0,shown=false;
