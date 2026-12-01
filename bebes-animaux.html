@@ -31,7 +31,7 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 .arrow{font-size:40px;color:#4fae6b;margin:4px 0}
 .baby-name{font-size:48px;font-weight:bold;margin-top:6px}
 .sfx{border-radius:8px;padding:0 4px}
-.s-eau{background:#fff176}.s-on{background:#a5d86b}.s-in{background:#ffc1d9}.s-et{background:#bde0ff}.s-ain{background:#ffd9a8}
+.s-ot{background:#e0c3fc}.s-eau{background:#fff176}.s-on{background:#a5d86b}.s-in{background:#ffc1d9}.s-et{background:#bde0ff}.s-ain{background:#ffd9a8}
 .say{font:inherit;font-size:22px;border:3px solid #5aa9d6;background:#fff;border-radius:14px;padding:8px 16px;margin-top:10px}
 .reveal,.next{display:block;width:100%;font:inherit;font-size:24px;font-weight:bold;padding:14px;margin-top:10px;border-radius:18px;border:4px solid #5aa9d6;background:#fff;color:#1f3a4d}
 .reveal{background:#fff7d6;border-color:#e0a800}
@@ -55,6 +55,7 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 <header>🍼 Les bébés des animaux</header>
 <main>
 <a class="back" href="sciences.html">⬅ Sciences</a>
+<div class="opts" id="sr"><button data-v="1" class="on">🐘 Série 1</button><button data-v="2">🐑 Série 2</button></div>
 <div class="opts" id="md">
   <button data-v="learn" class="on">👀 Découvre</button>
   <button data-v="baby">🍼 Quel est le bébé ?</button>
@@ -81,7 +82,7 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 </main>
 <script>
 // a = adulte, art = article de l'adulte, b = bébé, base = début du mot, sfx = fin colorée, cls = couleur
-const A=[
+const SET1=[
 {e:'🦁',a:'lion',art:'le',b:'lionceau',base:'lionc',sfx:'eau',cls:'s-eau',ba:'le'},
 {e:'🐴',a:'cheval',art:'le',b:'poulain',base:'poul',sfx:'ain',cls:'s-ain',ba:'le'},
 {e:'🦆',a:'canard',art:'le',b:'caneton',base:'canet',sfx:'on',cls:'s-on',ba:'le'},
@@ -92,6 +93,18 @@ const A=[
 {e:'🐻',a:'ours',art:"l'",b:'ourson',base:'ours',sfx:'on',cls:'s-on',ba:"l'"},
 {e:'🐔',a:'poule',art:'la',b:'poussin',base:'pouss',sfx:'in',cls:'s-in',ba:'le'}
 ];
+const SET2=[
+{e:'🐱',a:'chat',art:'le',b:'chaton',base:'chat',sfx:'on',cls:'s-on',ba:'le'},
+{e:'🐶',a:'chien',art:'le',b:'chiot',base:'chi',sfx:'ot',cls:'s-ot',ba:'le'},
+{e:'🐑',a:'mouton',art:'le',b:'agneau',base:'agn',sfx:'eau',cls:'s-eau',ba:"l'"},
+{e:'🐐',a:'chèvre',art:'la',b:'chevreau',base:'chevr',sfx:'eau',cls:'s-eau',ba:'le'},
+{e:'🐰',a:'lapin',art:'le',b:'lapereau',base:'laper',sfx:'eau',cls:'s-eau',ba:'le'},
+{e:'🐺',a:'loup',art:'le',b:'louveteau',base:'louvet',sfx:'eau',cls:'s-eau',ba:'le'},
+{e:'🦌',a:'cerf',art:'le',b:'faon',base:'fa',sfx:'on',cls:'s-on',ba:'le'},
+{e:'🐳',a:'baleine',art:'la',b:'baleineau',base:'balein',sfx:'eau',cls:'s-eau',ba:'le'},
+{e:'🐭',a:'souris',art:'la',b:'souriceau',base:'souric',sfx:'eau',cls:'s-eau',ba:'le'}
+];
+let A=SET1;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -176,6 +189,11 @@ document.querySelectorAll('#md button').forEach(b=>b.onclick=()=>{
   $('end').classList.add('hide');
   if(mode==='learn'){$('game').classList.add('hide');$('learn').classList.remove('hide');showLearn(0)}
   else{$('learn').classList.add('hide');startGame()}
+});
+document.querySelectorAll('#sr button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#sr button').forEach(x=>x.classList.remove('on'));b.classList.add('on');A=b.dataset.v==='2'?SET2:SET1;
+  clearTimeout(timer);$('end').classList.add('hide');
+  if(mode==='learn')showLearn(0);else startGame();
 });
 showLearn(0);
 </script>
