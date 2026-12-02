@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes-phrases – Adam</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d;min-height:100vh}
+header{background:#cdbff5;padding:14px;text-align:center;font-size:24px;font-weight:bold}
+main{max-width:640px;margin:0 auto;padding:10px 8px 40px}
+a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;border:3px solid #5aa9d6;border-radius:14px;padding:8px 14px;font-size:18px}
+.opts{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.opts button{font:inherit;font-size:18px;padding:10px 14px;border:3px solid #8d76d6;background:#fff;border-radius:14px}
+.opts button.on{background:#8d76d6;color:#fff}
+.card{background:#fff;border-radius:26px;border:4px solid #d8d2c4;padding:14px 4px 12px;margin:8px 0;box-shadow:0 4px 0 rgba(31,58,77,.12);text-align:center}
+.scene{font-size:64px;line-height:1.15;min-height:84px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.row{display:flex;gap:3px;justify-content:center;margin-top:8px}
+.tile{flex:1 1 0;min-width:0;max-width:112px;background:#fff;border:3px solid #9a9ab0;border-radius:10px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:92px;font:inherit;color:#1f3a4d}
+.tile .lab{font-size:11px;font-weight:bold;line-height:1.1;word-break:normal;white-space:nowrap}
+.tile .em{font-size:34px;line-height:1.2}
+.tile.art .lab{font-size:20px;letter-spacing:0}
+.tile.n{border-color:#e8803a}
+.tile.v{border-color:#3fae5f}
+.tile.art.m{border-color:#1F5FBF;background:#e6efff}
+.tile.art.f{border-color:#D6336C;background:#ffe6f0}
+.tile.art.o{border-color:#9a9ab0;background:#f2f2f6}
+.sentence{font-size:28px;font-weight:bold;margin-top:12px}
+.count{text-align:center;font-size:18px;color:#4a6272}
+.navrow{display:flex;gap:10px;margin-top:10px}
+.navrow button,.big{font:inherit;font-size:22px;font-weight:bold;padding:14px;border-radius:18px;border:4px solid #5aa9d6;background:#fff;color:#1f3a4d}
+#prev{flex:0 0 40%}#next{flex:1}
+.tile.empty{border-style:dashed;background:#faf8ff}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;padding-top:12px;border-top:3px dotted #cdbff5}
+.bank .tile{flex:0 0 auto;width:92px}
+.bank .tile.gone{visibility:hidden}
+.msg{font-size:24px;font-weight:bold;text-align:center;min-height:36px;margin-top:8px;color:#1f7a42}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.pop{animation:pp .5s}
+@keyframes pp{50%{transform:scale(1.1)}}
+.hide{display:none!important}
+.legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:15px;margin:6px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:3px solid;vertical-align:-2px;margin-right:3px}
+</style>
+</head>
+<body>
+<header>🃏 Cartes-phrases</header>
+<main>
+<a class="back" href="francais.html">⬅ Français</a>
+<div class="opts"><button id="m1" class="on">👀 Je regarde</button><button id="m2">🧩 Je construis</button></div>
+<div class="legend"><span><i style="border-color:#1F5FBF;background:#e6efff"></i>le / un</span><span><i style="border-color:#D6336C;background:#ffe6f0"></i>la / une</span><span><i style="border-color:#e8803a"></i>qui / quoi</span><span><i style="border-color:#3fae5f"></i>il fait</span></div>
+<div class="count" id="count"></div>
+<div class="card">
+  <div class="scene" id="scene"></div>
+  <div class="row slots" id="row"></div>
+  <div class="sentence" id="sentence"></div>
+  <div class="msg" id="msg"></div>
+  <div class="bank hide" id="bank"></div>
+</div>
+<div class="navrow"><button id="prev">⬅</button><button id="next">➡</button></div>
+</main>
+<script>
+// k: art (article) / n (nom) / v (verbe) ; g: m (masculin) / f (féminin) / o (autre)
+var A=function(t,g){return {t:t,k:'art',g:g}};
+var N=function(t,e){return {t:t,e:e,k:'n'}};
+var V=function(t,e){return {t:t,e:e,k:'v'}};
+var CARDS=[
+ {s:'👻🔪🥩',w:[A('Le','m'),N('fantôme','👻'),V('coupe','🔪'),A('de la','f'),N('viande','🥩')]},
+ {s:'🐱🥛',w:[A('Le','m'),N('chat','🐱'),V('boit','🥤'),A('du','m'),N('lait','🥛')]},
+ {s:'🐶🦴',w:[A('Le','m'),N('chien','🐶'),V('mange','🍽️'),A('un','m'),N('os','🦴')]},
+ {s:'👧📕',w:[A('La','f'),N('fille','👧'),V('lit','👀'),A('un','m'),N('livre','📕')]},
+ {s:'👦⚽',w:[A('Le','m'),N('garçon','👦'),V('lance','🤾'),A('une','f'),N('balle','⚽')]},
+ {s:'👩‍🍳🧁',w:[A('La','f'),N('maman','👩'),V('prépare','🥣'),A('un','m'),N('gâteau','🧁')]},
+ {s:'👨🚗',w:[A('Le','m'),N('papa','👨'),V('conduit','🛣️'),A('une','f'),N('voiture','🚗')]},
+ {s:'🐰🥕',w:[A('Le','m'),N('lapin','🐰'),V('mange','🍽️'),A('une','f'),N('carotte','🥕')]},
+ {s:'👸👗',w:[A('La','f'),N('princesse','👸'),V('porte','🤲'),A('une','f'),N('robe','👗')]},
+ {s:'🧙‍♀️🧪',w:[A('La','f'),N('sorcière','🧙‍♀️'),V('prépare','🥣'),A('une','f'),N('potion','🧪')]},
+ {s:'🐉🔥',w:[A('Le','m'),N('dragon','🐉'),V('crache','💨'),A('du','m'),N('feu','🔥')]},
+ {s:'🐸🪰',w:[A('La','f'),N('grenouille','🐸'),V('attrape','🤏'),A('une','f'),N('mouche','🪰')]},
+ {s:'🐵🍌',w:[A('Le','m'),N('singe','🐵'),V('mange','🍽️'),A('une','f'),N('banane','🍌')]},
+ {s:'🐮🥛',w:[A('La','f'),N('vache','🐮'),V('donne','🤲'),A('du','m'),N('lait','🥛')]},
+ {s:'🧑‍🌾🌷',w:[A('Le','m'),N('fermier','🧑‍🌾'),V('arrose','🚿'),A('une','f'),N('fleur','🌷')]},
+ {s:'👶🍼',w:[A('Le','m'),N('bébé','👶'),V('prend','🤲'),A('un','m'),N('biberon','🍼')]},
+ {s:'🐭🧀',w:[A('La','f'),N('souris','🐭'),V('mange','🍽️'),A('du','m'),N('fromage','🧀')]},
+ {s:'🐻🍯',w:[A('Le','m'),N('ours','🐻'),V('mange','🍽️'),A('du','m'),N('miel','🍯')]},
+ {s:'🤖🎨',w:[A('Le','m'),N('robot','🤖'),V('dessine','✏️'),A('un','m'),N('soleil','☀️')]},
+ {s:'🐔🥚',w:[A('La','f'),N('poule','🐔'),V('pond','⬇️'),A('un','m'),N('œuf','🥚')]}
+];
+var i=0,mode=1,filled=0,order=[];
+function tileEl(w,empty){
+  var d=document.createElement('div');
+  d.className='tile '+(w.k==='art'?'art '+w.g:w.k);
+  if(empty){d.classList.add('empty');return d}
+  if(w.e){var e=document.createElement('div');e.className='em';e.textContent=w.e;d.appendChild(e)}
+  var l=document.createElement('div');l.className='lab';l.textContent=w.t;d.appendChild(l);
+  return d;
+}
+function show(){
+  var c=CARDS[i];
+  document.getElementById('count').textContent='Carte '+(i+1)+' / '+CARDS.length;
+  document.getElementById('scene').textContent=c.s;
+  var row=document.getElementById('row');row.innerHTML='';
+  var bank=document.getElementById('bank');bank.innerHTML='';
+  document.getElementById('msg').textContent='';
+  var sent=c.w.map(function(w){return w.t}).join(' ').replace("Le œ","Le œ")+'.';
+  var sEl=document.getElementById('sentence');
+  filled=0;
+  if(mode===1){
+    bank.classList.add('hide');sEl.textContent=sent;
+    c.w.forEach(function(w){row.appendChild(tileEl(w))});
+  }else{
+    bank.classList.remove('hide');sEl.textContent='';
+    c.w.forEach(function(w){var d=tileEl(w,true);row.appendChild(d)});
+    var idx=c.w.map(function(_,k){return k});
+    do{idx.sort(function(){return Math.random()-.5})}while(idx.length>1&&idx.every(function(v,k){return v===k}));
+    idx.forEach(function(k){
+      var t=tileEl(c.w[k]);t.dataset.k=k;t.style.cursor='pointer';
+      t.addEventListener('click',function(){pick(t,k)});
+      bank.appendChild(t);
+    });
+  }
+}
+function pick(t,k){
+  var c=CARDS[i];
+  if(k===filled){
+    var slot=document.getElementById('row').children[filled];
+    var f=tileEl(c.w[k]);f.classList.add('filled');
+    slot.replaceWith(f);
+    t.classList.add('gone');filled++;
+    if(filled===c.w.length){
+      document.getElementById('sentence').textContent=c.w.map(function(w){return w.t}).join(' ')+'.';
+      document.getElementById('msg').textContent='⭐ Bravo ! ⭐';
+      document.getElementById('scene').classList.add('pop');
+      setTimeout(function(){document.getElementById('scene').classList.remove('pop')},600);
+    }
+  }else{
+    t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');
+    document.getElementById('msg').textContent='';
+  }
+}
+document.getElementById('prev').onclick=function(){i=(i-1+CARDS.length)%CARDS.length;show()};
+document.getElementById('next').onclick=function(){i=(i+1)%CARDS.length;show()};
+document.getElementById('m1').onclick=function(){mode=1;this.classList.add('on');document.getElementById('m2').classList.remove('on');show()};
+document.getElementById('m2').onclick=function(){mode=2;this.classList.add('on');document.getElementById('m1').classList.remove('on');show()};
+show();
+</script>
+</body>
+</html>
