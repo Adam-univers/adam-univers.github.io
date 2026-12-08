@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Les maisons des nombres</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d;text-align:center}
+header{background:#ffd08a;padding:12px;font-size:23px;font-weight:bold}
+main{max-width:430px;margin:0 auto;padding:8px 12px 30px}
+button{font:inherit;color:#1f3a4d;font-weight:bold;touch-action:manipulation}
+.hide{display:none!important}
+.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;border:3px solid #5aa9d6;border-radius:14px;padding:6px 12px;font-size:17px}
+.nums{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0}
+.nums button{border:3px solid #e8993a;background:#fff;border-radius:12px;font-size:21px;padding:8px 0}
+.nums .on{background:#e8993a;color:#fff}
+.menu{display:block;width:100%;font-size:25px;background:#ffe3b8;border:4px solid #e8993a;border-radius:22px;padding:15px;margin:10px 0}
+.roof{width:0;height:0;margin:0 auto;border-left:150px solid transparent;border-right:150px solid transparent;border-bottom:66px solid #e0634a;position:relative}
+.roof b{position:absolute;left:-30px;top:17px;width:60px;font-size:40px;color:#fff}
+.house{width:290px;margin:0 auto;border:4px solid #1f3a4d;border-top:0;background:#fff;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cell{border:3px dashed #bcc;border-radius:10px;height:40px;font-size:25px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.cell.f{border:3px solid #2f9e5b;background:#c8efd6;animation:pop .35s}
+.cell.cur{border-color:#e0a800;background:#fff7d6}
+.cell.wide{grid-column:1/3;width:50%;justify-self:center}
+.house .eq1{grid-column:1/3}
+@keyframes pop{50%{transform:scale(1.15)}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.grid button{font-size:30px;padding:14px 0;border:4px solid #3f86b8;border-radius:18px;background:#fff}
+.grid .bal{border-radius:50%;aspect-ratio:1;font-size:27px;background:#ffd9e8;border-color:#d6457f}
+.grid .ok{background:#c8efd6;border-color:#2f9e5b}
+.grid .ko{background:#fde1de;border-color:#c0392b;animation:sh .4s}
+.grid .sel{background:#fff3b0;border-color:#e0a800}
+.grid .gone{visibility:hidden}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.big{font-size:52px;font-weight:bold;margin:14px 0}
+.dots{font-size:25px;min-height:34px;word-break:break-all}
+.vide{display:inline-block;width:.9em;height:.9em;border:4px dashed #e0a800;border-radius:10px;background:#fff7d6;vertical-align:-.08em}
+#msg{font-size:27px;font-weight:bold;min-height:36px;margin:6px 0}
+.go{width:100%;font-size:28px;padding:12px;border-radius:20px;border:4px solid #2f9e5b;background:#c8efd6;margin-top:8px}
+#help{border-color:#e0a800;background:#fff7d6;font-size:20px}
+#stars{font-size:24px;min-height:30px;word-break:break-all}
+</style></head><body><header>🏠 Les maisons des nombres</header><main>
+<div id="hub"><a class="back" href="maths.html">⬅ Maths</a><div class="nums"></div><div id="menu"></div></div>
+<div id="play" class="hide"><button class="back" id="home">⬅ Les jeux</button><div class="nums"></div><div id="area"></div><div id="msg"></div>
+<button class="go hide" id="help">👀 Aide</button><button class="go hide" id="next">Encore ➜</button><div id="stars"></div></div>
+</main><script>
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+let N=3,G=0,stars=0,T=[],lock=false;
+const later=(f,t)=>T.push(setTimeout(f,t));
+const pairs=n=>{const r=[];for(let a=0;a<=n/2;a++){r.push([a,n-a]);if(a!==n-a)r.push([n-a,a])}return r};
+const dots=(a,b)=>'🔴'.repeat(a)+' '+'🔵'.repeat(b);
+const msg=t=>$('msg').textContent=t;
+function win(){stars++;$('stars').textContent='⭐'.repeat(stars);msg('🎉 Bravo ! 👏');$('help').classList.add('hide');$('next').classList.remove('hide')}
+function house(fill){const P=pairs(N);let h='<div class="roof"><b>'+N+'</b></div><div class="house">';
+  P.forEach((p,i)=>{const x=fill(p,i);h+='<div class="cell '+x[0]+(p[0]===p[1]?' wide':'')+'">'+x[1]+'</div>'});return h+'</div>'}
+function choices(n){const s=new Set([n]);while(s.size<3)s.add(rnd(0,Math.max(3,N)));return [...s].sort((a,b)=>a-b)}
+function buttons(list,fn,cls){const d=document.createElement('div');d.className='grid';list.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.className=cls||'';b.onclick=()=>{if(!lock)fn(b,v,i)};d.appendChild(b)});$('area').appendChild(d);return d}
+const wrong=b=>{b.classList.add('ko');msg('Essaie encore 💪');later(()=>b.classList.remove('ko'),700)};
+function help(html){$('help').classList.remove('hide');$('help').onclick=()=>$('dots').innerHTML=html}
+
+const GAMES=[
+['🍬 Les bonbons',()=>{const k=rnd(0,N-1);let add=0;
+  const draw=()=>{$('area').innerHTML='<div class="roof"><b>'+N+'</b></div><div class="house"><div class="eq1 dots">'+'🍬'.repeat(k)+'<br>'+'🍭'.repeat(add)+'⬜'.repeat(N-k-add)+'</div></div><div class="big">'+k+' + '+(add||'<span class="vide"></span>')+' = '+(k+add===N?N:'?')+'</div>';
+    if(k+add<N){const b=document.createElement('button');b.className='go';b.textContent='🍭 👆';b.onclick=()=>{add++;draw();if(k+add===N)win()};$('area').appendChild(b)}};draw()}],
+['✂️ Je colle les cartes',()=>{const P=pairs(N),done=new Set();
+  const bad=[];while(bad.length<3){const a=rnd(0,N),b=rnd(0,N);if(a+b!==N&&!bad.includes(a+'+'+b))bad.push(a+'+'+b)}
+  $('area').innerHTML='<div id="h"></div>';const draw=()=>$('h').innerHTML=house((p,i)=>done.has(i)?['f',p[0]+' + '+p[1]]:['','']);draw();
+  buttons(mix(P.map(p=>p[0]+'+'+p[1]).concat(bad)),(b,v)=>{const i=P.findIndex(p=>p[0]+'+'+p[1]===v);
+    if(i<0){wrong(b);return}done.add(i);b.classList.add('gone');msg('👍');draw();if(done.size===P.length)win()})}],
+['❓ Il manque combien',()=>{const P=pairs(N),order=mix(P.map((p,i)=>i)),done=new Set();
+  const step=()=>{const i=order[done.size],p=P[i];$('area').innerHTML=house((q,j)=>done.has(j)?['f',q[0]+' + '+q[1]]:j===i?['cur',q[0]+' + ?']:['',''])+'<div class="dots" id="dots"></div>';
+    help(dots(p[0],p[1]));
+    buttons(choices(p[1]),(b,v)=>{if(v!==p[1]){wrong(b);return}b.classList.add('ok');done.add(i);msg('👍');lock=true;
+      later(()=>{lock=false;msg('');if(done.size===P.length){$('area').innerHTML=house(q=>['f',q[0]+' + '+q[1]]);win()}else step()},700)})};step()}],
+['🎈 Les ballons',()=>{const good=mix(pairs(N)).slice(0,4).map(p=>p[0]+'+'+p[1]),all=good.slice();
+  while(all.length<9){const a=rnd(0,N),b=rnd(0,N),s=a+'+'+b;if(a+b!==N&&!all.includes(s))all.push(s)}
+  let left=good.length;$('area').innerHTML='<div class="big">Éclate les '+N+' 🎈</div>';
+  buttons(mix(all),(b,v)=>{const [x,y]=v.split('+').map(Number);if(x+y!==N){wrong(b);return}
+    b.textContent='💥';b.onclick=null;msg('👍');if(--left===0)win()},'bal')}],
+['🏘️ Quelle maison',()=>{const a=rnd(0,N),b=N-a;$('area').innerHTML='<div class="big">'+a+' + '+b+'</div><div class="dots" id="dots"></div>';
+  help(dots(a,b));const s=new Set([N]);while(s.size<3)s.add(rnd(Math.max(1,N-2),Math.min(9,N+2)));
+  buttons([...s].sort((x,y)=>x-y).map(v=>'🏠 '+v),(el,v)=>{if(v!=='🏠 '+N){wrong(el);return}el.classList.add('ok');lock=true;win()})}],
+['🤝 Les amis',()=>{const L=mix(pairs(N)).slice(0,3),v=mix(L.flatMap(p=>[p[0],p[1]]));let first=null,left=3;
+  $('area').innerHTML='<div class="big">? + ? = '+N+'</div><div class="dots" id="dots">Touche 2 amis</div>';
+  buttons(v,(b,x)=>{msg('');if(first&&first.b===b){b.classList.remove('sel');first=null;return}
+    if(!first){first={b,x};b.classList.add('sel');$('dots').innerHTML='🔴'.repeat(x)+'⬜'.repeat(N-x);return}
+    const f=first;first=null;f.b.classList.remove('sel');
+    if(f.x+x!==N){wrong(b);return}
+    $('dots').innerHTML=dots(f.x,x);lock=true;f.b.classList.add('ok');b.classList.add('ok');
+    later(()=>{f.b.classList.add('gone');b.classList.add('gone');lock=false;if(--left===0)win()},800)})}]];
+
+function start(){T.forEach(clearTimeout);T=[];lock=false;msg('');$('area').innerHTML='';$('help').classList.add('hide');$('next').classList.add('hide');GAMES[G][1]()}
+function nums(){document.querySelectorAll('.nums').forEach(d=>{d.innerHTML='';for(let n=2;n<=9;n++){const b=document.createElement('button');b.textContent=n;if(n===N)b.className='on';
+  b.onclick=()=>{N=n;nums();if(!$('play').classList.contains('hide'))start()};d.appendChild(b)}})}
+GAMES.forEach((g,i)=>{const b=document.createElement('button');b.className='menu';b.textContent=g[0];b.onclick=()=>{G=i;$('hub').classList.add('hide');$('play').classList.remove('hide');start()};$('menu').appendChild(b)});
+$('home').onclick=()=>{T.forEach(clearTimeout);$('play').classList.add('hide');$('hub').classList.remove('hide')};
+$('next').onclick=start;nums();
+</script></body></html>
