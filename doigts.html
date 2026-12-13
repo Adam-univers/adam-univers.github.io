@@ -114,35 +114,46 @@ function newQ(){
 }
 let fid=0;
 function hand(n,flip){
-  // main dessinée paume ouverte ; doigts : pouce, index, majeur, annulaire, auriculaire
-  const sk='#f6c9a0',ln='#9c5a2e',cr='#d29468';
-  const F=[null,{x:52,a:-8,h:68},{x:78,a:-1,h:78},{x:103,a:5,h:72},{x:126,a:13,h:56}];
-  const st='fill="'+sk+'" stroke="'+ln+'" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
-  const line=d=>'<path d="'+d+'" fill="none" stroke="'+cr+'" stroke-width="2.5" stroke-linecap="round"/>';
-  // un doigt levé, arrondi et un peu plus fin au bout
-  const finger=(x,y,a,h,w)=>{const r=w/2,t=r-1.5;
-    return '<g transform="translate('+x+' '+y+') rotate('+a+')"><path d="M'+(-r)+' 14L'+(-t)+' '+(t-h)+'A'+t+' '+t+' 0 0 1 '+t+' '+(t-h)+'L'+r+' 14Z" '+st+'/>'
-      +line('M-6 '+(-h*.55)+'q6 3 12 0')+line('M-7 '+(-h*.2)+'q7 3 14 0')+'</g>'};
-  let s='';
-  for(let i=1;i<5;i++)if(i<n)s+=finger(F[i].x,108,F[i].a,F[i].h,25);
-  if(n>0)s+=finger(52,152,-52,62,29);
-  // paume et poignet
-  const palm='M39 106C62 98 116 98 139 108C143 138 136 164 118 176L116 196L62 196L60 176C46 168 37 140 39 106Z';
-  s+='<path d="'+palm+'" fill="'+sk+'"/>';
-  s+='<path d="M39 106C37 140 46 168 60 176L62 196M139 108C143 138 136 164 118 176L116 196" fill="none" stroke="'+ln+'" stroke-width="3.5" stroke-linecap="round"/>';
-  s+=line('M58 128q28 16 68 4')+line('M62 124q22 24 16 48');
-  // doigts pliés
-  for(let i=1;i<5;i++)if(i>=n)s+='<g transform="translate('+F[i].x+' 108) rotate('+(F[i].a/2)+')"><rect x="-12.5" y="-14" width="25" height="36" rx="12.5" '+st+'/>'+line('M-7 8q7 4 14 0')+'</g>';
-  if(n===0)s+='<g transform="translate(46 146) rotate(62)"><rect x="-14" y="-52" width="28" height="60" rx="14" '+st+'/>'+line('M-8 -28q8 4 16 0')+'</g>';
+  // main paume ouverte, au contour continu ; doigts : pouce, index, majeur, annulaire, auriculaire
+  const sk='#f3c39b',ln='#8f5130',cr='#c98a62',tip='#f7b9a0';
+  // x,y : base ; a : inclinaison ; h : longueur ; b,t : demi-largeur à la base et au bout
+  const F=[null,{x:60,y:118,a:-9,h:80,b:12.5,t:9.5},{x:84,y:112,a:-1,h:88,b:12.5,t:9.8},{x:108,y:115,a:7,h:81,b:12,t:9.5},{x:129,y:124,a:17,h:62,b:11,t:8.5}];
+  const TH={x:58,y:166,a:-50,h:68};
+  const g=(f,d)=>'<g transform="translate('+f.x+' '+f.y+') rotate('+f.a+')">'+d+'</g>';
+  const line=(d,w)=>'<path d="'+d+'" fill="none" stroke="'+cr+'" stroke-width="'+(w||2)+'" stroke-linecap="round"/>';
+  const shape=f=>{const b=f.b,t=f.t,h=f.h,m=(b+t)/2;
+    return 'M'+(-b)+' 8C'+(-b)+' '+(-h*.25)+' '+(-m+.8)+' '+(-h*.35)+' '+(-m)+' '+(-h*.52)+'C'+(-m-.8)+' '+(-h*.68)+' '+(-t)+' '+(-h*.75)+' '+(-t)+' '+(t-h)
+      +'C'+(-t)+' '+(-h-t*.35)+' '+t+' '+(-h-t*.35)+' '+t+' '+(t-h)+'C'+t+' '+(-h*.75)+' '+(m+.8)+' '+(-h*.68)+' '+m+' '+(-h*.52)+'C'+(m-.8)+' '+(-h*.35)+' '+b+' '+(-h*.25)+' '+b+' 8Z'};
+  const palm='M48 112C62 102 120 104 139 122C146 148 138 172 123 186C118 193 118 202 119 212L66 212C66 202 64 196 56 188C42 172 42 135 48 112Z';
+  const thumb='M70 138C54 142 40 132 24 116C16 108 6 109 5 118C4 124 10 130 16 138C28 154 34 176 62 190L82 170Z';
+  // contour d'abord, puis la peau par-dessus : la main forme une seule pièce
+  const parts=['<path d="'+palm+'"/>'];
+  for(let i=1;i<5;i++)if(i<n)parts.push(g(F[i],'<path d="'+shape(F[i])+'"/>'));
+  if(n>0)parts.push('<path d="'+thumb+'"/>');
+  const all=parts.join('');
+  let s='<g fill="'+sk+'" stroke="'+ln+'" stroke-width="6" stroke-linejoin="round">'+all+'</g><g fill="'+sk+'">'+all+'</g>';
+  // bouts rosés et plis des doigts levés
+  for(let i=1;i<5;i++)if(i<n){const f=F[i],w=f.t-3;
+    s+=g(f,'<ellipse cx="0" cy="'+(f.t-f.h+1)+'" rx="'+(f.t-3)+'" ry="'+(f.t-1)+'" fill="'+tip+'" opacity=".55"/>'
+      +line('M'+(-w)+' '+(-f.h*.66)+'q'+w+' 3 '+(2*w)+' 0')+line('M'+(-w-1)+' '+(-f.h*.36)+'q'+(w+1)+' 3 '+(2*w+2)+' 0')+line('M'+(-w-2)+' -3q'+(w+2)+' 4 '+(2*w+4)+' 0'))}
+  if(n>0)s+='<ellipse cx="14" cy="119" rx="5.5" ry="8" transform="rotate(-48 14 119)" fill="'+tip+'" opacity=".55"/>'+line('M20 140q10 -5 15 -15');
+  // lignes de la paume
+  s+=line('M54 141C72 154 108 148 134 135',2.2)+line('M54 139C76 146 84 166 76 194',2.2)+line('M58 133C80 138 98 130 108 126')+line('M72 204q20 5 40 0');
+  // doigts pliés vers la paume
+  const fold=(d)=>'<path d="'+d+'" fill="#eeb78c" stroke="'+ln+'" stroke-width="3" stroke-linejoin="round"/>';
+  for(let i=1;i<5;i++)if(i>=n){const f=F[i],w=f.b;
+    s+=g({x:f.x,y:f.y,a:f.a/2},fold('M'+(-w)+' -2C'+(-w)+' -20 '+w+' -20 '+w+' -2L'+(w-1)+' 19C'+(w-1)+' 36 '+(1-w)+' 36 '+(1-w)+' 19Z')+line('M'+(5-w)+' 10q'+(w-5)+' 4 '+(2*w-10)+' 0')+'<ellipse cx="0" cy="23" rx="'+(w-4)+'" ry="5" fill="'+tip+'" opacity=".55"/>')}
+  if(n===0)s+=fold('M46 152C54 143 70 145 92 142C105 140 108 158 95 163C80 169 70 178 56 181C45 172 41 161 46 152Z')+line('M70 150q5 9 2 18');
   if(flip)s='<g transform="translate(160 0) scale(-1 1)">'+s+'</g>';
   // numéros au bout des doigts levés (jamais en miroir)
   for(let i=0;i<n;i++){
-    const f=i?F[i]:{x:52,a:-52,h:62},y=i?108:152,r=f.a*Math.PI/180;
-    let tx=f.x+Math.sin(r)*(f.h+17);const ty=y-Math.cos(r)*(f.h+17)+8;
+    let tx,ty;
+    if(i){const f=F[i],r=f.a*Math.PI/180;tx=f.x+Math.sin(r)*(f.h+17);ty=f.y-Math.cos(r)*(f.h+17)+8}
+    else{tx=2;ty=100}
     if(flip)tx=160-tx;
     s+='<text class="fn" data-i="'+i+'" x="'+tx+'" y="'+ty+'" text-anchor="middle" font-size="24" font-weight="800" fill="#1f3a4d" opacity="0"></text>';
   }
-  return '<svg viewBox="-20 -6 200 208">'+s+'</svg>';
+  return '<svg viewBox="-18 -4 196 220">'+s+'</svg>';
 }
 function handsHTML(){
   return '<div class="hands">'+hand(cur.a,false)+(cur.b!==null?'<span class="sym">+</span>'+hand(cur.b,true):'')+'</div><div class="big" style="font-size:52px;margin-top:6px">'+(cur.b===null?'':cur.a+' + '+cur.b+' = ')+'<span id="qq">?</span></div>';
