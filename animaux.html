@@ -26,6 +26,7 @@ header{padding:8px;font-size:22px}
 #zone .card{height:min(38vh,260px);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 0 10px;padding:6px}
 .nav{align-items:center}.nav button{font-size:32px}.nav button:disabled{opacity:.3}.nav .msg{flex:1}
 #md{margin-top:18px;border-top:3px dashed #cdbff5;padding-top:12px}
+.again{display:block;width:100%;font-size:24px}
 </style></head><body><header style="background:#cdbff5">🐾 Les animaux</header><main><div id="zone"></div>
 <div class="opts" id="md"><button data-m="0" class="on">1. 👀 J'apprends</button><button data-m="1">2. 📝 Le mot</button><button data-m="2">3. 🖼️ L'image</button></div>
 <div class="opts" id="lv"><button data-v="facile" class="on">😊 Facile</button><button data-v="difficile">💪 Difficile</button></div>
@@ -43,28 +44,39 @@ const nom=a=>(elide(a[0])?"l'":a[1]==='m'?'le ':'la ')+a[0];
 const un=a=>(a[1]==='m'?'un ':'une ')+a[0];
 const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 let g=0,m=0,list=[],i=0,t=null;
+let done={},miss=0,lv='facile';
+try{done=JSON.parse(localStorage.getItem('animaux-ok'))||{}}catch(e){}
+const key=k=>lv+':'+G[k][2].map(a=>a[0]).join('|');
+const mark=k=>{const d=done[key(k)]||{};return d[1]&&d[2]?' ✅':d[1]||d[2]?' ⭐':''};
+function save(){
+  if(miss)return;const k=key(g);done[k]=done[k]||{};done[k][m]=1;
+  try{localStorage.setItem('animaux-ok',JSON.stringify(done))}catch(e){}
+  groups();
+}
 function say(x){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='fr-FR';u.rate=.75;speechSynthesis.speak(u)}catch(e){}}
 function draw(){
   clearTimeout(t);const z=$('zone');
   if(m===0){const w=G[g][2],a=w[i];
     z.innerHTML='<button class="card '+a[1]+'" id="one">'+pic(a)+nom(a)+'<small>'+un(a)+' 🔊</small></button><div class="ch nav"><button id="pv"'+(i?'':' disabled')+'>⬅</button><span class="msg">'+(i+1)+' / '+w.length+'</span><button id="nx">➜</button></div>';
     $('one').onclick=()=>say(nom(a));$('pv').onclick=()=>{i--;draw()};$('nx').onclick=()=>{i=(i+1)%w.length;draw()};return}
-  if(i>=list.length){z.innerHTML='<div class="card">🏆 Bravo !</div><button class="card" id="again">🔁 Rejouer</button>';$('again').onclick=start;return}
+  if(i>=list.length){save();const d=done[key(g)]||{};
+    const txt=miss?'👍 Encore une fois<small>pour avoir l’étoile</small>':d[1]&&d[2]?'✅ Bravo !<small>Groupe réussi</small>':'⭐ Bravo !<small>Maintenant, '+(m===1?'3. L’image':'2. Le mot')+'</small>';
+    z.innerHTML='<div class="card">'+txt+'</div><button class="again" id="again">🔁 Rejouer</button>';$('again').onclick=start;return}
   const a=list[i],ch=mix([a,...mix(G[g][2].filter(x=>x!==a)).slice(0,2)]);
   z.innerHTML='<div class="card'+(m===2?' '+a[1]:'')+'">'+(m===1?pic(a):nom(a))+'</div><div class="ch">'
     +ch.map((x,k)=>'<button data-k="'+k+'" class="'+(m===1?x[1]:'')+'">'+(m===1?nom(x):pic(x))+'</button>').join('')+'</div><div class="msg" id="msg">'+(i+1)+' / '+list.length+'</div>';
   if(m===2)say(nom(a));
   z.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{
     if(ch[+b.dataset.k]===a){b.classList.add('good');z.querySelectorAll('.ch button').forEach(x=>x.disabled=true);$('msg').textContent='Bravo ! 🎉 '+nom(a);say(nom(a));t=setTimeout(()=>{i++;draw()},2000)}
-    else{b.classList.add('bad');b.disabled=true;$('msg').textContent='Essaie encore !'}});
+    else{miss++;b.classList.add('bad');b.disabled=true;$('msg').textContent='Essaie encore !'}});
 }
-function start(){list=mix(G[g][2].slice());i=0;draw();scrollTo(0,0)}
+function start(){list=mix(G[g][2].slice());i=0;miss=0;draw();scrollTo(0,0)}
 function pick(box,el){[...box.children].forEach(x=>x.classList.toggle('on',x===el))}
 function groups(){
-  $('gr').innerHTML=G.map((x,k)=>'<button data-g="'+k+'"'+(k===g?' class="on"':'')+'>'+x[1]+' '+(k+1)+'</button>').join('');
+  $('gr').innerHTML=G.map((x,k)=>'<button data-g="'+k+'"'+(k===g?' class="on"':'')+'>'+x[1]+' '+(k+1)+mark(k)+'</button>').join('');
   [...$('gr').children].forEach(b=>b.onclick=()=>{g=+b.dataset.g;pick($('gr'),b);start()});
 }
-[...$('lv').children].forEach(b=>b.onclick=()=>{G=DATA[b.dataset.v];g=0;pick($('lv'),b);groups();start()});
+[...$('lv').children].forEach(b=>b.onclick=()=>{lv=b.dataset.v;G=DATA[lv];g=0;pick($('lv'),b);groups();start()});
 groups();
 [...$('md').children].forEach(b=>b.onclick=()=>{m=+b.dataset.m;pick($('md'),b);start()});
 start();

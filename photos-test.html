@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Essai photos</title><style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d}
+header{background:#cdbff5;padding:12px;text-align:center;font-size:22px;font-weight:bold}
+main{max-width:560px;margin:0 auto;padding:12px}
+figure{margin:0 0 14px;background:#fff;border:5px solid;border-radius:24px;padding:8px;text-align:center}
+figure img{width:100%;height:240px;object-fit:contain;display:block}
+figcaption{font-size:32px;font-weight:bold}
+figure a{font-size:14px;color:#4a6272}
+.m{border-color:#1F5FBF;color:#1F5FBF}.f{border-color:#d6336c;color:#d6336c}
+</style></head><body><header>📷 Essai photos</header><main id="z"></main>
+<script>
+// nom affiché, genre, article de Wikipédia
+[['la gazelle','f','Gazelle'],["l'autruche",'f','Autruche'],['la taupe','f','Taupe'],['le furet','m','Furet'],['le morse','m','Morse (animal)']].forEach(([nom,g,titre])=>{
+  const f=document.createElement('figure');f.className=g;
+  f.innerHTML='<img alt=""><figcaption>'+nom+'</figcaption><a target="_blank" rel="noopener">Source : Wikipédia</a>';
+  document.getElementById('z').appendChild(f);
+  const img=f.querySelector('img');
+  fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titre))
+    .then(r=>{if(!r.ok)throw 0;return r.json()})
+    .then(d=>{if(!d.thumbnail)throw 0;img.src=d.thumbnail.source;img.alt=nom;f.querySelector('a').href=d.content_urls.mobile.page})
+    .catch(()=>{img.alt='Photo introuvable'});
+});
+</script></body></html>
