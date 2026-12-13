@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Les animaux</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",Verdana,sans-serif;background:#fffaf0;color:#1f3a4d;min-height:100vh}
+header{background:#8ecae6;padding:16px;text-align:center;font-size:26px;font-weight:bold}
+main{max-width:560px;margin:0 auto;padding:16px}
+a.btn{display:block;text-decoration:none;color:#1f3a4d;background:#fff;border:4px solid #5aa9d6;border-radius:24px;padding:22px 14px;margin:14px 0;font-size:28px;font-weight:bold;text-align:center;box-shadow:0 4px 0 rgba(31,58,77,.15)}
+a.btn:active{transform:translateY(3px);box-shadow:none}
+a.btn small{display:block;font-size:17px;font-weight:normal;color:#4a6272;margin-top:4px}
+a.sci{background:#c8efd6;border-color:#4fae6b}
+a.math{background:#ffe3b8;border-color:#e8993a}
+a.fr{background:#e3dafc;border-color:#8d76d6}
+a.main{background:#d6eefa}
+a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;border:3px solid #5aa9d6;border-radius:14px;padding:8px 14px;font-size:18px;margin-bottom:4px}
+.note{text-align:center;color:#4a6272;font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;color:#1f3a4d;background:#fff;border:3px solid #8d76d6;border-radius:16px;padding:10px 12px;font-size:18px;font-weight:bold}
+button.on{background:#8d76d6;color:#fff}
+.m{color:#1F5FBF!important;border-color:#1F5FBF!important}.f{color:#d6336c!important;border-color:#d6336c!important}
+.card{display:block;width:100%;margin:10px 0;border:5px solid #8d76d6;background:#fff;text-align:center;font-weight:bold;box-sizing:border-box;border-radius:24px;padding:12px;font-size:34px}
+.pic{display:block;font-size:88px;line-height:1.2}.pic svg{width:100px;height:88px}
+.card small{display:block;font-size:18px}
+.ch{display:flex;gap:10px}.ch button{flex:1;min-width:0;font-size:24px;padding:14px 4px}.ch .pic{font-size:60px}.ch .pic svg{width:70px;height:62px}
+.ch button.good{background:#c8efd6}.ch button.bad{opacity:.35}
+.msg{text-align:center;font-size:24px;font-weight:bold;min-height:36px}
+header{padding:8px;font-size:22px}
+#zone .card{height:min(38vh,260px);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 0 10px;padding:6px}
+.nav{align-items:center}.nav button{font-size:32px}.nav button:disabled{opacity:.3}.nav .msg{flex:1}
+#md{margin-top:18px;border-top:3px dashed #cdbff5;padding-top:12px}
+</style></head><body><header style="background:#cdbff5">🐾 Les animaux</header><main><div id="zone"></div>
+<div class="opts" id="md"><button data-m="0" class="on">1. 👀 J'apprends</button><button data-m="1">2. 📝 Le mot</button><button data-m="2">3. 🖼️ L'image</button></div>
+<div class="opts" id="lv"><button data-v="facile" class="on">😊 Facile</button><button data-v="difficile">💪 Difficile</button></div>
+<div class="opts" id="gr"></div>
+<a class="back" href="francais.html">⬅ Français</a></main>
+<script>
+const DATA={"facile": [["La maison", "🏠", [["chien", "m", "🐕"], ["chat", "m", "🐈"], ["lapin", "m", "🐇"], ["souris", "f", "🐁"], ["poisson rouge", "m", "FISH"]]], ["La ferme", "🚜", [["vache", "f", "🐄"], ["taureau", "m", "🐂"], ["mouton", "m", "🐑"], ["chèvre", "f", "🐐"], ["cochon", "m", "🐖"]]], ["Encore la ferme", "🌾", [["cheval", "m", "🐎"], ["âne", "m", "🫏"], ["poule", "f", "🐔"], ["coq", "m", "🐓"], ["poussin", "m", "🐥"]]], ["La forêt", "🌲", [["ours", "m", "🐻"], ["loup", "m", "🐺"], ["renard", "m", "🦊"], ["cerf", "m", "🦌"], ["écureuil", "m", "🐿️"]]], ["La savane", "🌍", [["lion", "m", "🦁"], ["éléphant", "m", "🐘"], ["girafe", "f", "🦒"], ["zèbre", "m", "🦓"], ["rhinocéros", "m", "🦏"]]], ["Les grands", "🦍", [["tigre", "m", "🐅"], ["gorille", "m", "🦍"], ["panda", "m", "🐼"], ["chameau", "m", "🐫"], ["hippopotame", "m", "🦛"]]], ["Les oiseaux", "🪶", [["canard", "m", "🦆"], ["aigle", "m", "🦅"], ["hibou", "m", "🦉"], ["perroquet", "m", "🦜"], ["pingouin", "m", "🐧"]]], ["La mer", "🌊", [["baleine", "f", "🐳"], ["dauphin", "m", "🐬"], ["requin", "m", "🦈"], ["crabe", "m", "🦀"], ["ours polaire", "m", "🐻‍❄️"]]], ["Les reptiles", "🌿", [["crocodile", "m", "🐊"], ["caméléon", "m", "CAM"], ["tortue", "f", "🐢"], ["grenouille", "f", "🐸"], ["hérisson", "m", "🦔"]]], ["Les petites bêtes", "🐞", [["abeille", "f", "🐝"], ["fourmi", "f", "🐜"], ["coccinelle", "f", "🐞"], ["papillon", "m", "🦋"], ["chenille", "f", "🐛"]]], ["Encore des petites bêtes", "🕸️", [["araignée", "f", "🕷️"], ["mouche", "f", "🪰"], ["moustique", "m", "🦟"], ["escargot", "m", "🐌"], ["ver de terre", "m", "🪱"]]]], "difficile": [["Groupe 1", "🌲", [["bison", "m", "🦬"], ["sanglier", "m", "🐗"], ["castor", "m", "🦫"], ["raton laveur", "m", "🦝"], ["bouc", "m", "🐐"]]], ["Groupe 2", "🐒", [["chimpanzé", "m", "🐒"], ["orang-outan", "m", "🦧"], ["paresseux", "m", "🦥"], ["koala", "m", "🐨"], ["kangourou", "m", "🦘"]]], ["Groupe 3", "🐾", [["guépard", "m", "🐆"], ["rat", "m", "🐀"], ["cochon d'Inde", "m", "🐹"], ["chauve-souris", "f", "🦇"], ["otarie", "f", "🦭"]]], ["Groupe 4", "🪶", [["corbeau", "m", "🐦‍⬛"], ["pigeon", "m", "🕊️"], ["cygne", "m", "🦢"], ["flamant rose", "m", "🦩"], ["paon", "m", "🦚"]]], ["Groupe 5", "🦂", [["sauterelle", "f", "🦗"], ["scarabée", "m", "🪲"], ["scorpion", "m", "🦂"], ["cobra", "m", "🐍"]]], ["Groupe 6", "🌊", [["lézard", "m", "🦎"], ["méduse", "f", "🪼"], ["pieuvre", "f", "🐙"], ["crevette", "f", "🦐"]]]]};
+let G=DATA.facile;
+const CAM='<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M30 50C8 50 8 76 26 74C38 72 34 58 25 62" fill="none" stroke="#4fae4b" stroke-width="7" stroke-linecap="round"/><path d="M28 50C32 22 62 14 78 26L96 40Q98 48 88 48L72 50C60 62 40 60 28 50Z" fill="#6cc551" stroke="#2f7d32" stroke-width="3"/><path d="M46 55l-4 14M64 55l5 14" stroke="#2f7d32" stroke-width="6" stroke-linecap="round"/><circle cx="76" cy="36" r="7" fill="#ffe066" stroke="#2f7d32" stroke-width="3"/><circle cx="77" cy="36" r="2.5" fill="#1f3a4d"/></svg>';
+const FISH='<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M68 40L96 16Q90 40 96 64Z" fill="#e53935" stroke="#9b1c1c" stroke-width="3" stroke-linejoin="round"/><ellipse cx="44" cy="40" rx="34" ry="24" fill="#f44336" stroke="#9b1c1c" stroke-width="3"/><path d="M34 17Q50 2 60 20M40 63Q50 76 60 60" fill="#e53935" stroke="#9b1c1c" stroke-width="3"/><circle cx="26" cy="34" r="6" fill="#fff"/><circle cx="25" cy="34" r="3" fill="#1f3a4d"/></svg>';
+const $=id=>document.getElementById(id);
+const pic=a=>'<span class="pic">'+(a[2]==='CAM'?CAM:a[2]==='FISH'?FISH:a[2])+'</span>';
+const elide=w=>['âne','écureuil','éléphant','hippopotame','ours','ours polaire','aigle','abeille','araignée','escargot','orang-outan','otarie'].includes(w);
+const nom=a=>(elide(a[0])?"l'":a[1]==='m'?'le ':'la ')+a[0];
+const un=a=>(a[1]==='m'?'un ':'une ')+a[0];
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+let g=0,m=0,list=[],i=0,t=null;
+function say(x){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='fr-FR';u.rate=.75;speechSynthesis.speak(u)}catch(e){}}
+function draw(){
+  clearTimeout(t);const z=$('zone');
+  if(m===0){const w=G[g][2],a=w[i];
+    z.innerHTML='<button class="card '+a[1]+'" id="one">'+pic(a)+nom(a)+'<small>'+un(a)+' 🔊</small></button><div class="ch nav"><button id="pv"'+(i?'':' disabled')+'>⬅</button><span class="msg">'+(i+1)+' / '+w.length+'</span><button id="nx">➜</button></div>';
+    $('one').onclick=()=>say(nom(a));$('pv').onclick=()=>{i--;draw()};$('nx').onclick=()=>{i=(i+1)%w.length;draw()};return}
+  if(i>=list.length){z.innerHTML='<div class="card">🏆 Bravo !</div><button class="card" id="again">🔁 Rejouer</button>';$('again').onclick=start;return}
+  const a=list[i],ch=mix([a,...mix(G[g][2].filter(x=>x!==a)).slice(0,2)]);
+  z.innerHTML='<div class="card'+(m===2?' '+a[1]:'')+'">'+(m===1?pic(a):nom(a))+'</div><div class="ch">'
+    +ch.map((x,k)=>'<button data-k="'+k+'" class="'+(m===1?x[1]:'')+'">'+(m===1?nom(x):pic(x))+'</button>').join('')+'</div><div class="msg" id="msg">'+(i+1)+' / '+list.length+'</div>';
+  if(m===2)say(nom(a));
+  z.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{
+    if(ch[+b.dataset.k]===a){b.classList.add('good');z.querySelectorAll('.ch button').forEach(x=>x.disabled=true);$('msg').textContent='Bravo ! 🎉 '+nom(a);say(nom(a));t=setTimeout(()=>{i++;draw()},2000)}
+    else{b.classList.add('bad');b.disabled=true;$('msg').textContent='Essaie encore !'}});
+}
+function start(){list=mix(G[g][2].slice());i=0;draw();scrollTo(0,0)}
+function pick(box,el){[...box.children].forEach(x=>x.classList.toggle('on',x===el))}
+function groups(){
+  $('gr').innerHTML=G.map((x,k)=>'<button data-g="'+k+'"'+(k===g?' class="on"':'')+'>'+x[1]+' '+(k+1)+'</button>').join('');
+  [...$('gr').children].forEach(b=>b.onclick=()=>{g=+b.dataset.g;pick($('gr'),b);start()});
+}
+[...$('lv').children].forEach(b=>b.onclick=()=>{G=DATA[b.dataset.v];g=0;pick($('lv'),b);groups();start()});
+groups();
+[...$('md').children].forEach(b=>b.onclick=()=>{m=+b.dataset.m;pick($('md'),b);start()});
+start();
+</script></body></html>
