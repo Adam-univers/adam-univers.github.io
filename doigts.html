@@ -53,7 +53,8 @@ a.back{display:inline-block;text-decoration:none;color:#1f3a4d;background:#fff;b
 .frog.hop{animation:hp .5s}
 @keyframes hp{40%{margin-top:-30px}}
 .hands{display:flex;justify-content:center;align-items:flex-end;gap:14px}
-.hands svg{width:120px;height:auto}
+.hands{gap:4px!important}
+.hands svg{width:156px;max-width:44%;height:auto}
 </style>
 </head>
 <body>
@@ -113,23 +114,35 @@ function newQ(){
 }
 let fid=0;
 function hand(n,flip){
-  // 5 doigts : pouce, index, majeur, annulaire, auriculaire
-  const xs=[8,30,52,74,96],hs=[44,62,70,62,50],up=[];
-  let s='<svg viewBox="-10 -24 150 176"><rect x="14" y="78" width="104" height="64" rx="22" fill="#f4c7a1" stroke="#a8683a" stroke-width="3"/>';
-  for(let i=0;i<5;i++){
-    const raised=i<n;
-    const x=i===0?2:[0,30,50,70,90][i]+8, w=i===0?24:20;
-    if(i===0){
-      s+= raised? '<rect x="2" y="42" width="24" height="52" rx="12" fill="#f4c7a1" stroke="#a8683a" stroke-width="3" transform="rotate(-20 14 90)"/>'
-                : '<rect x="12" y="84" width="26" height="22" rx="11" fill="#f4c7a1" stroke="#a8683a" stroke-width="3"/>';
-    }else{
-      const h=hs[i];
-      s+= raised? '<rect x="'+x+'" y="'+(80-h)+'" width="20" height="'+(h+6)+'" rx="10" fill="#f4c7a1" stroke="#a8683a" stroke-width="3"/>'
-                : '<rect x="'+x+'" y="72" width="20" height="22" rx="10" fill="#f4c7a1" stroke="#a8683a" stroke-width="3"/>';
-    }
-    if(raised){const tx=i===0?10:x+10, ty=i===0?36:80-hs[i]-6;s+='<text class="fn" data-h="'+(flip?1:0)+'" data-i="'+i+'" x="'+tx+'" y="'+ty+'" text-anchor="middle" font-size="22" font-weight="800" fill="#1f3a4d" opacity="0">'+'</text>'}
+  // main dessinée paume ouverte ; doigts : pouce, index, majeur, annulaire, auriculaire
+  const sk='#f6c9a0',ln='#9c5a2e',cr='#d29468';
+  const F=[null,{x:52,a:-8,h:68},{x:78,a:-1,h:78},{x:103,a:5,h:72},{x:126,a:13,h:56}];
+  const st='fill="'+sk+'" stroke="'+ln+'" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+  const line=d=>'<path d="'+d+'" fill="none" stroke="'+cr+'" stroke-width="2.5" stroke-linecap="round"/>';
+  // un doigt levé, arrondi et un peu plus fin au bout
+  const finger=(x,y,a,h,w)=>{const r=w/2,t=r-1.5;
+    return '<g transform="translate('+x+' '+y+') rotate('+a+')"><path d="M'+(-r)+' 14L'+(-t)+' '+(t-h)+'A'+t+' '+t+' 0 0 1 '+t+' '+(t-h)+'L'+r+' 14Z" '+st+'/>'
+      +line('M-6 '+(-h*.55)+'q6 3 12 0')+line('M-7 '+(-h*.2)+'q7 3 14 0')+'</g>'};
+  let s='';
+  for(let i=1;i<5;i++)if(i<n)s+=finger(F[i].x,108,F[i].a,F[i].h,25);
+  if(n>0)s+=finger(52,152,-52,62,29);
+  // paume et poignet
+  const palm='M39 106C62 98 116 98 139 108C143 138 136 164 118 176L116 196L62 196L60 176C46 168 37 140 39 106Z';
+  s+='<path d="'+palm+'" fill="'+sk+'"/>';
+  s+='<path d="M39 106C37 140 46 168 60 176L62 196M139 108C143 138 136 164 118 176L116 196" fill="none" stroke="'+ln+'" stroke-width="3.5" stroke-linecap="round"/>';
+  s+=line('M58 128q28 16 68 4')+line('M62 124q22 24 16 48');
+  // doigts pliés
+  for(let i=1;i<5;i++)if(i>=n)s+='<g transform="translate('+F[i].x+' 108) rotate('+(F[i].a/2)+')"><rect x="-12.5" y="-14" width="25" height="36" rx="12.5" '+st+'/>'+line('M-7 8q7 4 14 0')+'</g>';
+  if(n===0)s+='<g transform="translate(46 146) rotate(62)"><rect x="-14" y="-52" width="28" height="60" rx="14" '+st+'/>'+line('M-8 -28q8 4 16 0')+'</g>';
+  if(flip)s='<g transform="translate(160 0) scale(-1 1)">'+s+'</g>';
+  // numéros au bout des doigts levés (jamais en miroir)
+  for(let i=0;i<n;i++){
+    const f=i?F[i]:{x:52,a:-52,h:62},y=i?108:152,r=f.a*Math.PI/180;
+    let tx=f.x+Math.sin(r)*(f.h+17);const ty=y-Math.cos(r)*(f.h+17)+8;
+    if(flip)tx=160-tx;
+    s+='<text class="fn" data-i="'+i+'" x="'+tx+'" y="'+ty+'" text-anchor="middle" font-size="24" font-weight="800" fill="#1f3a4d" opacity="0"></text>';
   }
-  return s+'</svg>';
+  return '<svg viewBox="-20 -6 200 208">'+s+'</svg>';
 }
 function handsHTML(){
   return '<div class="hands">'+hand(cur.a,false)+(cur.b!==null?'<span class="sym">+</span>'+hand(cur.b,true):'')+'</div><div class="big" style="font-size:52px;margin-top:6px">'+(cur.b===null?'':cur.a+' + '+cur.b+' = ')+'<span id="qq">?</span></div>';
